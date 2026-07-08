@@ -1,0 +1,19 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../Html5源码"
+		},
+		{
+			"path": "../WebGL源码"
+		},
+		{
+			"path": "../../../VR"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "VR"
+	}
+}

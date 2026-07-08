@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>几何体顶点位置数据</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: auto;
+    }
+  </style>
+  <!--引入three.js三维引擎-->
+  <!-- <script src="http://yg-cup.test.upcdn.net/three.js-R125/build/three.js"></script> -->
+  <!-- <script src="..\OrbitControls.js"></script> -->
+  <!-- <script src="http://yg-cup.test.upcdn.net/three.js-R125/examples/js/controls/OrbitControls.js"></script> -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.172.0/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+      }      
+    }    
+  </script>
+</head>
+
+<body>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    //——————————————————————————————————————————————————————————————
+    //全局变量，g表示global
+    let g_scene, g_camera, g_renderer, g_controls;
+
+    //***************程序主逻辑********************
+    init();//初始化
+    loop();//循环开始
+
+
+    //循环运行update，render
+    function loop() {
+      requestAnimationFrame(loop);
+      update();
+      render();
+    }
+
+    function update() {
+        //物体随着XY轴旋转
+        //cube.rotation.x +=0.01;
+        //cube.rotation.y += 0.005;
+      }
+
+    //渲染
+    function render() {
+      g_renderer.render(g_scene, g_camera);
+    }
+    
+    //将需要初始化的放在该方法中统一初始化
+    function init() {
+      initScene();//初始化场景   
+      initCamera();//初始化相机
+      initRenender();//初始化渲染器
+      initLight();//初始化光线
+
+      setWindown();//窗体的设置
+      setEventsMouse();//定义鼠标事件
+      setKeyEvents();//定义键盘按键事件       
+      setOrbitControl();//设置Orbit控制    
+      setMesh();//定义场景中的物体
+    }
+
+    //*************************************************
+    //初始化场景
+    function initScene() {
+      g_scene = new THREE.Scene();//创建场景
+
+      let axisHelper = new THREE.AxesHelper(250);
+      g_scene.add(axisHelper);
+    }
+
+    //初始化相机
+    function initCamera() {
+      let k = window.innerWidth / window.innerHeight; //窗口宽高比
+      let s = 150; 
+      
+      // g_camera = new THREE.OrthographicCamera(-s * k, s * k, s, -s, 1, 1000);
+      g_camera = new THREE.PerspectiveCamera(60, k, 1, 1000);
+      g_camera.position.set(200, 300, 200); //设置相机位置
+      g_camera.lookAt(g_scene.position); //设置相机方向(指向的场景对象)
+    }
+
+    //初始化渲染器
+    function initRenender() {
+      //创建渲染器
+      g_renderer = new THREE.WebGLRenderer();
+      g_renderer.setSize(window.innerWidth, window.innerHeight);
+      g_renderer.setClearColor(0xb9d3ff, 1); //设置背景颜色
+      document.body.appendChild(g_renderer.domElement); //body元素中插入canvas对象, 渲染到浏览器
+    }
+
+    //初始化光源
+    function initLight() {
+      //点光源
+      let light_point = new THREE.PointLight(0xffffff);
+      light_point.position.set(400, 200, 300); //点光源位置
+      light_point.decay = 0;
+      g_scene.add(light_point); //点光源添加到场景中
+      //环境光
+      let ambient = new THREE.AmbientLight(0x444444);
+      g_scene.add(ambient);
+      //聚光灯
+      // let light_spot = new THREE.SpotLight(0x00ffff);
+      // light_spot.position.set(-20, 80, -100); //点光源位置
+      // light_spot.angle = 0.5;
+      // g_scene.add(light_spot); //点光源添加到场景中
+
+      // let spotLightHelper = new THREE.SpotLightHelper( light_spot );
+      // g_scene.add( spotLightHelper );
+    }
+
+    //*************************************************
+    //响应resize消息，设置窗口尺寸并重设相机投影参数
+    function setWindown() {
+      //加入事件监听器,窗口自适应
+      window.addEventListener('resize', function () {
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        g_renderer.setSize(width, height);
+        g_camera.aspect = width / height;
+        g_camera.updateProjectionMatrix();
+      });
+    }
+
+    //定义鼠标事件
+    function setEventsMouse() {
+      //点击了鼠标左键
+      window.addEventListener('click', function (e) {
+        if (e.button === 0) {
+          console.log("点击了鼠标左键");
+        }
+      });
+
+      //点击了鼠标右键
+      window.addEventListener('contextmenu', function (e) {
+        if (e.button === 2) {
+          console.log("点击了鼠标右键");
+        }
+      });
+
+      //鼠标移动坐标2D坐标
+      window.addEventListener('mousemove', function (e) {
+        // console.log('x:' + e.x);
+        // console.log('y:' + e.y);
+      });
+
+    }
+
+    //定义键盘按键事件
+    function setKeyEvents() {
+      window.addEventListener('keydown', function (e) {
+        console.log(e);
+      });
+    }
+
+    //定义控制
+    function setOrbitControl() {
+      //轨道控制 镜头的移动
+      g_controls = new OrbitControls(g_camera, g_renderer.domElement);
+    }
+
+    //定义场景中的网格物体
+    function setMesh() {
+      let geometry = new THREE.BufferGeometry(); //声明一个空几何体对象
+      //类型数组创建顶点位置position数据
+      let vertices = new Float32Array([
+        0, 0, 0, //顶点1坐标
+        80, 0, 0, //顶点2坐标
+        80, 80, 0, //顶点3坐标
+        0, 80, 0, //顶点4坐标
+      ]);
+      // 创建属性缓冲区对象，3个为一组，表示一个顶点的xyz坐标
+      let attribue = new THREE.BufferAttribute(vertices, 3); 
+      geometry.attributes.position = attribue;
+      
+      let normals = new Float32Array([
+        0, 0, 1, //顶点1法向量
+        0, 0, 1, //顶点2法向量
+        0, 0, 1, //顶点3法向量
+        0, 0, 1, //顶点4法向量
+      ]);
+      // 设置几何体attributes属性的normal属性,3个为一组,表示一个法向的xyz坐标
+      geometry.attributes.normal = new THREE.BufferAttribute(normals, 3);
+
+      // Uint16Array类型数组创建顶点索引数据
+      let indexes = new Uint16Array([
+        0, 1, 2, 0, 2, 3,
+      ])
+      // 索引数据赋值给几何体的index属性
+      geometry.index = new THREE.BufferAttribute(indexes, 1); //1个为一组
+
+      console.log(geometry);
+
+      //材质对象
+      let material = new THREE.MeshPhongMaterial({
+        color: 0x0000ff, //三角面颜色
+        side: THREE.DoubleSide, //两面可见
+        specular:0x444444,
+        shininess:30,
+      });
+      let mesh = new THREE.Mesh(geometry, material); //网格模型对象Mesh
+      g_scene.add(mesh); //网格模型添加到场景中
+
+      // 线条渲染模式
+      let lineMaterial=new THREE.LineBasicMaterial({
+          color:0xff0000 //线条颜色
+      });//材质对象
+      let line=new THREE.Line(geometry, lineMaterial);//线条模型对象
+      g_scene.add(line);//线条对象添加到场景中
+    }
+
+  </script>
+</body>
+
+</html>

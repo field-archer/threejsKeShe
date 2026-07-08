@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>scene_try_yty</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      /* 隐藏body窗口区域滚动条 */
+    }
+  </style>
+  <!--引入three.js三维引擎-->
+  <script src="http://www.yanhuangxueyuan.com/versions/threejsR92/build/three.js"></script>
+  <!-- 引入threejs扩展控件OrbitControls.js -->
+  <script src="http://www.yanhuangxueyuan.com/versions/threejsR92/examples/js/controls/OrbitControls.js"></script>
+
+<!--引入粒子特效所需js包-->
+<!-- <script src="http://www.yanhuangxueyuan.com/threejs/examples/js/renderers/Projector.js"></script> -->
+<!-- <script src="./CanvasRenderer.js"></script> -->
+<script src="http://www.yanhuangxueyuan.com/threejs/examples/js/libs/stats.min.js"></script>
+<!-- <script src="http://www.yanhuangxueyuan.com/threejs/examples/js/libs/tween.min.js"></script> -->
+<script src="./tween.min.js"></script>
+
+
+</head>
+
+<body>
+  <script>
+      var toRad=Math.PI/180;
+    /**
+     * 创建场景对象Scene
+     */
+    var scene = new THREE.Scene();
+    /**
+     * 创建一个地面
+     */
+    var geometry = new THREE.PlaneGeometry(3000, 3000); //矩形平面
+    // 加载纹理贴图
+    var texture = new THREE.TextureLoader().load("grass.jpg");
+    // 设置阵列
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    // uv两个方向纹理重复数量
+    texture.repeat.set(10, 10);
+    var material = new THREE.MeshLambertMaterial({
+      map: texture,
+    });
+    var mesh = new THREE.Mesh(geometry, material); //网格模型对象Mesh
+    scene.add(mesh); //网格模型添加到场景中
+    mesh.rotateX(-Math.PI / 2);
+    var directions  = ["px", "nx", "py", "ny", "pz", "nz"];
+       var format = ".jpg";
+       var skyGeometry = new THREE.BoxGeometry( 2900, 2900, 2900 );
+
+       var materialArray = [];
+       var textureLoader = new THREE.TextureLoader();
+       for (var i = 0; i < 6; i++)
+           materialArray.push( new THREE.MeshBasicMaterial({
+               map: textureLoader.load(directions[i] + format ),
+               side: THREE.BackSide
+           }));
+          //  let texture = textureLoader.load(path + filenames[i] + format);
+      //  var skyMaterial = new THREE.MeshFaceMaterial( materialArray );
+       var skyBox = new THREE.Mesh( skyGeometry, materialArray );
+       //skyBox.scale.x=-1;也是镜像翻转，与上面的side一个效果
+       scene.add( skyBox );
+       /**
+       * 精灵创建树林效果
+       */
+       // 加载树纹理贴图
+       var textureTree = new THREE.TextureLoader().load("tree.png");
+       // 批量创建表示一个树的精灵模型
+       for (let i = 0; i < 80; i++) {
+         var spriteMaterial = new THREE.SpriteMaterial({
+           map:textureTree,//设置精灵纹理贴图
+         });
+  // 创建精灵模型对象
+    var sprite = new THREE.Sprite(spriteMaterial);
+    scene.add(sprite);
+    // 控制精灵大小,
+    sprite.scale.set(100, 500, 2);  //只需要设置x、y两个分量就可以
+    var k1 = Math.random() - 0.5;
+    var k2 = Math.random() - 0.5;
+    // 设置精灵模型位置，在xoz平面上随机分布
+    sprite.position.set(1000 * k1, 200, 1800 * k2)
+  }
+    sprite.translateX(3000);
+
+  var textureLoader = new THREE.TextureLoader();
+  var  texture_river = textureLoader.load('water.jpg');
+  texture_river.wrapS = THREE.RepeatWrapping;
+  texture_river.wrapT=THREE.RepeatWrapping;
+  texture_river.repeat.x = 10;
+  texture_river.repeat.y =1;
+
+  var river1Geometry = new THREE.PlaneGeometry(5000, 400);
+  var river2Geometry = new THREE.PlaneGeometry(5000, 400);
+
+  var material_river = new THREE.MeshLambertMaterial({
+  /*color: 0xffff00,*/
+  emissive: 0x004B20,
+  map:texture_river
+});
+       material_river.map = texture_river;
+       material_river.transparent = true;
+       material_river.side = THREE.DoubleSide;
+    //   material_river.emissive= #00787E;
+  var river1=new THREE.Mesh(river1Geometry,material_river);
+  var river2=new THREE.Mesh(river2Geometry,material_river);
+  scene.add(river1);
+  scene.add(river2);
+  river2.translateY(1);
+  river2.translateX(-1000);
+  river2.rotateX(90*toRad);
+  river2.rotateZ(90*toRad);
+  river1.translateY(1);
+  river1.translateX(1000);
+  river1.rotateX(90*toRad);
+  river1.rotateZ(90*toRad);
+  /**
+   * 精灵创建火焰效果
+   */
+
+   //容器container,帧检测
+   var container, stats;
+   var particle;
+   //鼠标坐标
+   var mouseX = 0, mouseY = 0;
+   //窗口中心点
+   var windowHalfX = window.innerWidth / 2;
+   var windowHalfY = window.innerHeight / 2;
+
+   //初始化一个空容器，装载粒子
+   var krq = new THREE.Object3D();
+   function flame(){
+     //sprite材质
+     var material = new THREE.SpriteMaterial( {
+         //以canvas作为纹理
+         map: new THREE.CanvasTexture( generateSprite() ),
+         //混合度 加法混合
+         blending: THREE.AdditiveBlending
+     } );
+
+     //循环1000  添加粒子
+     for ( var i = 0; i < 1000; i++ ) {
+         particle = new THREE.Sprite( material );
+         initParticle( particle, i * 10 );
+         krq.add(particle);
+     }
+   }
+   flame();
+   //空容器设置
+   krq.position.z = -200;
+   //krq.rotateZ(90*toRad);
+   krq.position.x=700;
+   krq.position.y=20;
+   scene.add(krq);
+   function generateSprite() {
+
+       //创建canvas并设置大小
+       var canvas = document.createElement( 'canvas' );
+       canvas.width = 16;
+       canvas.height = 16;
+
+       //得到2d，canvas
+       var context = canvas.getContext( '2d' );
+       //渐变方式
+       var gradient = context.createRadialGradient( canvas.width / 2, canvas.height / 2, 0, canvas.width / 2, canvas.height / 2, canvas.width / 2 );
+
+       /*gradient.addColorStop( 0, 'rgba(255,255,255,1)' );
+       gradient.addColorStop( 0.2, 'rgba(0,255,255,1)' );
+       gradient.addColorStop( 0.4, 'rgba(0,0,64,1)' );
+       gradient.addColorStop( 1, 'rgba(0,0,0,1)' );*/
+
+       gradient.addColorStop( 0, 'rgba(255,255,255,1)' );
+       gradient.addColorStop( 0.6, '#B68615' );
+       gradient.addColorStop( 0.8, '#B40000' );
+       gradient.addColorStop( 1, 'rgba(0,0,0,1)' );
+       //填充方式
+       context.fillStyle = gradient;
+       //填充矩形
+       context.fillRect( 0, 0, canvas.width, canvas.height );
+
+       return canvas;
+
+   }
+   /**
+    * 粒子 延迟发散
+    * @param particle
+    * @param delay
+    */
+   function initParticle( particle, delay ) {
+       //粒子
+       var particle = this instanceof THREE.Sprite ? this : particle;
+       var delay = delay !== undefined ? delay : 0;
+       //粒子大小以及位置
+       particle.position.set( 0, 0, 0 );
+       particle.scale.x = particle.scale.y = Math.random() * 32 + 16;
+       //下面是一系列的动画
+       var xx = Math.random()* 400 -200;
+       var yy = Math.cos((Math.PI/400) * xx)*500;
+
+       //位移
+       new TWEEN.Tween( particle.position )
+           .delay( delay )
+          // .to( { x: Math.random() * 4000 - 2000, y: Math.random() * 1000 - 500, z: Math.random() * 4000 - 2000 }, 10000 )
+           .to({x:xx,y:yy,z:Math.random()*-100 + 50},3000)
+           .start();
+       //理解为存活时间    x加一个判断
+       if(Math.abs(xx) > 150){
+           new TWEEN.Tween(particle)
+               .delay(delay)
+               .to({}, 0)
+               .onComplete(initParticle)
+               .start();
+       }else {
+           new TWEEN.Tween(particle)
+               .delay(delay)
+               .to({}, 2000)
+               .onComplete(initParticle)
+               .start();
+       }
+       //大小
+       new TWEEN.Tween( particle.scale )
+           .delay( delay )
+           .to( { x: 0.01, y: 0.01 }, 2000 )
+           .start();
+   }
+      var js = 0;
+
+    /**
+     * 光源设置
+     */
+    //点光源
+    var point = new THREE.PointLight(0xffffff);
+    point.position.set(400, 200, 300); //点光源位置
+    scene.add(point); //点光源添加到场景中
+    //环境光
+    var ambient = new THREE.AmbientLight(0x888888);
+    scene.add(ambient);
+    /**
+     * 相机设置
+     */
+    var width = window.innerWidth; //窗口宽度
+    var height = window.innerHeight; //窗口高度
+    var k = width / height; //窗口宽高比
+    var s = 1500; //三维场景显示范围控制系数，系数越大，显示的范围越大
+    //创建相机对象
+    //var camera = new THREE.OrthographicCamera(-s * k, s * k, s, -s, 1, 1000);
+    var camera = new THREE.PerspectiveCamera(60,k,10,4000);
+    camera.position.set(-200, 300, -200); //设置相机位置
+    camera.lookAt(scene.position); //设置相机方向(指向的场景对象)
+    /**
+     * 创建渲染器对象
+     */
+    var renderer = new THREE.WebGLRenderer();
+    renderer.setSize(width, height); //设置渲染区域尺寸
+    renderer.setClearColor(0xb9d3ff, 1); //设置背景颜色
+    document.body.appendChild(renderer.domElement); //body元素中插入canvas对象
+
+    // 渲染函数
+    function render() {
+        TWEEN.update();
+      renderer.render(scene, camera); //执行渲染操作
+      requestAnimationFrame(render);
+       texture_river.offset.x -= 0.001;
+
+    }
+    render();
+    //创建控件对象  相机对象camera作为参数   控件可以监听鼠标的变化，改变相机对象的属性
+    var controls = new THREE.OrbitControls(camera,renderer.domElement);
+    controls.maxDistance=1500;
+
+    controls.minAzimuthAngle = - Infinity; // radians
+    controls.maxAzimuthAngle = Infinity; // radians
+    controls.minPolarAngle = -180*toRad // radians
+    controls.maxPolarAngle = 80*toRad; // radians
+
+    //监听鼠标事件，触发渲染函数，更新canvas画布渲染效果
+    // controls.addEventListener('change', render);
+    // onresize 事件会在窗口被调整大小时发生
+  window.onresize=function(){
+  // 重置渲染器输出画布canvas尺寸
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  // 全屏情况下：设置观察范围长宽比aspect为窗口宽高比
+  camera.aspect = window.innerWidth/window.innerHeight;
+  // 渲染器执行render方法的时候会读取相机对象的投影矩阵属性projectionMatrix
+  // 但是不会每渲染一帧，就通过相机的属性计算投影矩阵(节约计算资源)
+  // 如果相机的一些属性发生了变化，需要执行updateProjectionMatrix ()方法更新相机的投影矩阵
+  camera.updateProjectionMatrix ();
+}
+  </script>
+
+</body>
+
+</html>

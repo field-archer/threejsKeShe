@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>展品浏览 — 窑变·数化</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ==================== 导航 ==================== -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">窑</span>
+        <span>窑变·数化</span>
+      </a>
+      <nav>
+        <ul class="nav-list">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="collection.html">展品浏览</a></li>
+          <li><a href="exhibition.html">3D虚拟展厅</a></li>
+          <li><a href="javascript:void(0)" class="nav-login" id="btnLogin">登录</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 主内容 ==================== -->
+  <section class="section">
+
+    <div class="section-header">
+      <h2>展 品 长 廊</h2>
+      <p class="sub">精选八件传世瓷器 · 穿越千年的釉色之美</p>
+      <div class="kiln-divider"></div>
+    </div>
+
+    <!-- 搜索框 -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索瓷器名称、朝代或类型...">
+      <button id="searchBtn">搜 索</button>
+    </div>
+
+    <div class="collection-layout">
+
+      <!-- 筛选侧栏 -->
+      <aside class="filter-sidebar">
+        <div class="filter-group">
+          <h4>按朝代</h4>
+          <span class="filter-tag active" data-cat="all">全部</span>
+          <span class="filter-tag" data-cat="song">宋 代</span>
+          <span class="filter-tag" data-cat="yuan">元 代</span>
+          <span class="filter-tag" data-cat="ming">明 代</span>
+          <span class="filter-tag" data-cat="qing">清 代</span>
+        </div>
+        <div class="filter-group">
+          <h4>按类型</h4>
+          <span class="filter-tag" data-cat="qinghua">青花瓷</span>
+          <span class="filter-tag" data-cat="cai">彩 瓷</span>
+          <span class="filter-tag" data-cat="bai">白 瓷</span>
+          <span class="filter-tag" data-cat="qingci">青 瓷</span>
+        </div>
+        <div class="filter-group">
+          <h4>按器型</h4>
+          <span class="filter-tag" data-cat="ping">瓶</span>
+          <span class="filter-tag" data-cat="wan">碗 / 盘</span>
+          <span class="filter-tag" data-cat="hu">壶 / 罐</span>
+          <span class="filter-tag" data-cat="other">其 他</span>
+        </div>
+        <button id="btnReset" style="width:100%;margin-top:10px;padding:8px;border-radius:18px;border:1.5px solid rgba(196,146,106,0.3);background:transparent;color:var(--gold);cursor:pointer;font-family:var(--font-song);font-size:0.78rem;letter-spacing:2px;transition:0.3s;"
+          onmouseover="this.style.background='rgba(196,146,106,0.12)';this.style.borderColor='var(--gold)';"
+          onmouseout="this.style.background='transparent';this.style.borderColor='rgba(196,146,106,0.3)';">重置筛选</button>
+      </aside>
+
+      <!-- 展品卡片网格 -->
+      <div style="flex:1;">
+
+        <div class="exhibit-grid" id="exhibitGrid">
+
+          <!-- 1. 元青花鬼谷子下山图罐 -->
+          <article class="exhibit-card" data-cats="yuan qinghua hu">
+            <div class="ex-img">
+              <img src="../images/元青花鬼谷子下山图罐.png" alt="元青花鬼谷子下山图罐" style="width:100%;height:100%;object-fit:cover;">
+              <span class="ex-badge">元 代</span>
+            </div>
+            <div class="ex-info">
+              <h4>元青花鬼谷子下山图罐</h4>
+              <div class="ex-meta"><span>元代</span><span>青花瓷</span><span>罐</span></div>
+              <p class="ex-desc">以苏麻离青料绘鬼谷子下山故事场景，发色浓艳深沉，人物神态生动。青花层次丰富、铁锈斑自然天成，是元青花艺术风格的代表之作。</p>
+            </div>
+          </article>
+
+          <!-- 2. 汝窑天青釉碗 -->
+          <article class="exhibit-card" data-cats="song qingci wan">
+            <div class="ex-img">
+              <img src="../images/汝窑天青釉碗.png" alt="汝窑天青釉碗" style="width:100%;height:100%;object-fit:cover;">
+              <span class="ex-badge">宋 代</span>
+            </div>
+            <div class="ex-info">
+              <h4>汝窑天青釉碗</h4>
+              <div class="ex-meta"><span>北宋</span><span>青瓷</span><span>碗</span></div>
+              <p class="ex-desc">通体施天青釉，釉面有细密冰裂开片，色泽温润如"雨过天青云破处"。器型规整、釉色纯净，体现了宋瓷美学对极简与内敛的极致追求。</p>
+            </div>
+          </article>
+
+          <!-- 3. 清雍正粉彩蝠桃纹橄榄瓶 -->
+          <article class="exhibit-card" data-cats="qing cai ping">
+            <div class="ex-img">
+              <img src="../images/清雍正粉彩蝠桃纹橄榄瓶.png" alt="清雍正粉彩蝠桃纹橄榄瓶" style="width:100%;height:100%;object-fit:cover;">
+              <span class="ex-badge">清 代</span>
+            </div>
+            <div class="ex-info">
+              <h4>清雍正粉彩蝠桃纹橄榄瓶</h4>
+              <div class="ex-meta"><span>清雍正</span><span>粉彩瓷</span><span>瓶</span></div>
+              <p class="ex-desc">器型呈橄榄状，以粉彩绘蝠桃纹，蝠谐音"福"、桃象征"寿"，寓意福寿双全。玻璃白渲染使色彩粉润柔和，是雍正粉彩艺术风格的代表。</p>
+            </div>
+          </article>
+
+          <!-- 4. 明永乐青花缠枝莲纹执壶 -->
+          <article class="exhibit-card" data-cats="ming qinghua hu">
+            <div class="ex-img">
+              <img src="../images/明永乐青花缠枝莲纹执壶.png" alt="明永乐青花缠枝莲纹执壶" style="width:100%;height:100%;object-fit:cover;">
+              <span class="ex-badge">明 代</span>
+            </div>
+            <div class="ex-info">
+              <h4>明永乐青花缠枝莲纹执壶</h4>
+              <div class="ex-meta"><span>明永乐</span><span>青花瓷</span><span>壶</span></div>
+              <p class="ex-desc">以苏麻离青料绘制，发色深沉浓郁，自然形成铁锈斑痕，是永乐青花的独特标识。缠枝莲花纹连绵不断，造型融合西亚金属器风格。</p>
+            </div>
+          </article>
+
+          <!-- 5. 北宋定窑白釉刻花梅瓶 -->
+          <article class="exhibit-card" data-cats="song bai ping">
+            <div class="ex-img">
+              <img src="../images/北宋定窑白釉刻花梅瓶.png" alt="北宋定窑白釉刻花梅瓶" style="width:100%;height:100%;object-fit:cover;">
+              <span class="ex-badge">宋 代</span>
+            </div>
+            <div class="ex-info">
+              <h4>北宋定窑白釉刻花梅瓶</h4>
+              <div class="ex-meta"><span>北宋</span><span>白瓷</span><span>瓶</span></div>
+              <p class="ex-desc">定窑为宋代五大名窑中唯一以白瓷著称的窑口。此梅瓶造型挺秀，白釉温润如象牙之色，瓶身刻划缠枝花卉，刀法流畅。</p>
+            </div>
+          </article>
+
+          <!-- 6. 清康熙五彩花鸟纹碗 -->
+          <article class="exhibit-card" data-cats="qing cai wan">
+            <div class="ex-img">
+              <img src="../images/清康熙五彩花鸟纹碗.png" alt="清康熙五彩花鸟纹碗" style="width:100%;height:100%;object-fit:cover;">
+              <span class="ex-badge">清 代</span>
+            </div>
+            <div class="ex-info">
+              <h4>清康熙五彩花鸟纹碗</h4>
+              <div class="ex-meta"><span>清康熙</span><span>五彩瓷</span><span>碗</span></div>
+              <p class="ex-desc">康熙五彩以红、绿、黄、蓝、紫、黑等色描绘，色彩对比强烈、画面富丽堂皇。碗内绘花鸟，外壁饰折枝花卉，笔触精细。</p>
+            </div>
+          </article>
+
+          <!-- 7. 明宣德青花海水云龙纹扁瓶 -->
+          <article class="exhibit-card" data-cats="ming qinghua ping">
+            <div class="ex-img">
+              <img src="../images/明宣德青花海水云龙纹扁瓶.png" alt="明宣德青花海水云龙纹扁瓶" style="width:100%;height:100%;object-fit:cover;">
+              <span class="ex-badge">明 代</span>
+            </div>
+            <div class="ex-info">
+              <h4>明宣德青花海水云龙纹扁瓶</h4>
+              <div class="ex-meta"><span>明宣德</span><span>青花瓷</span><span>瓶</span></div>
+              <p class="ex-desc">器型源于西亚金属器造型，以青花绘海水云龙纹为主题。龙身矫健盘旋于惊涛骇浪之间，祥云缭绕衬托威仪。宣德青花被誉为明代青花之冠，此瓶气势磅礴、纹饰精美，为宣德官窑典型之作。</p>
+            </div>
+          </article>
+
+          <!-- 8. 南宋官窑青釉贯耳瓶 -->
+          <article class="exhibit-card" data-cats="song qingci other">
+            <div class="ex-img">
+              <img src="../images/南宋官窑青釉贯耳瓶.png" alt="南宋官窑青釉贯耳瓶" style="width:100%;height:100%;object-fit:cover;">
+              <span class="ex-badge">宋 代</span>
+            </div>
+            <div class="ex-info">
+              <h4>南宋官窑青釉贯耳瓶</h4>
+              <div class="ex-meta"><span>南宋</span><span>青瓷</span><span>其他</span></div>
+              <p class="ex-desc">官窑专为南宋宫廷烧制瓷器。此贯耳瓶造型仿古青铜器，古朴端庄。通体施青釉，釉面有自然大开片纹，器口边缘釉薄处露出紫黑色胎骨——"紫口铁足"是官窑最鲜明的识别特征，也是宋代文人审美的极致体现。</p>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- 无结果提示 -->
+        <div class="no-results" id="noResults">
+          <div class="nr-icon">🏺</div>
+          <p>未找到相关瓷器，试试其他关键词或筛选条件</p>
+        </div>
+
+      </div>
+
+    </div><!-- /collection-layout -->
+  </section>
+
+  <!-- ==================== 页脚 ==================== -->
+  <footer class="footer">
+    <p>窑变·数化 数字瓷器博物馆 &copy; 2026</p>
+    <p>传统文化与现代科技融合 · 设计与制作：<span class="name">常文强</span></p>
+  </footer>
+
+  <!-- ==================== 登录/注册弹窗 ==================== -->
+  <div class="modal-overlay" id="modalLogin">
+    <div class="modal-auth">
+      <button class="close-btn" id="modalCloseLogin">&times;</button>
+      <h3>用户中心</h3>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login">登 录</button>
+        <button class="modal-tab" data-tab="register">注 册</button>
+      </div>
+      <form id="loginForm" onsubmit="return handleLogin(event)">
+        <div class="form-group"><label>用户名</label><input type="text" placeholder="请输入用户名" required></div>
+        <div class="form-group"><label>密码</label><input type="password" placeholder="请输入密码" required></div>
+        <div class="form-group"><label>验证码</label>
+          <div class="captcha-row">
+            <input type="text" id="loginCaptcha" placeholder="请输入验证码" required>
+            <canvas class="captcha-canvas" id="captchaCanvas"></canvas>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">登 录</button>
+      </form>
+      <form id="registerForm" style="display:none;" onsubmit="return handleRegister(event)">
+        <div class="form-group"><label>用户名</label><input type="text" placeholder="请输入用户名" required></div>
+        <div class="form-group"><label>邮箱</label><input type="email" placeholder="请输入邮箱" required></div>
+        <div class="form-group"><label>密码</label><input type="password" placeholder="6-16位密码" required></div>
+        <div class="form-group"><label>验证码</label>
+          <div class="captcha-row">
+            <input type="text" id="regCaptcha" placeholder="请输入验证码" required>
+            <canvas class="captcha-canvas" id="regCaptchaCanvas"></canvas>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">注 册</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 灯箱 ==================== -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
+    <span class="lightbox-close">&times;</span>
+    <img src="" alt="" id="lightboxImg">
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/particles.js"></script>
+  <script>
+  // ============ 灯箱 ============
+  document.querySelectorAll('.card-img img, .ex-img img, .jdz-img img, .tl-img img').forEach(img => {
+    img.addEventListener('click', e => {
+      e.stopPropagation();
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightboxImg');
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('show');
+    });
+  });
+  // ============ 登录弹窗 ============
+  const modalLogin = document.getElementById('modalLogin');
+  document.getElementById('btnLogin').addEventListener('click', () => {
+    modalLogin.classList.add('show'); drawCaptcha(); });
+  document.getElementById('modalCloseLogin').addEventListener('click', () =>
+    modalLogin.classList.remove('show'));
+  modalLogin.addEventListener('click', e => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('show'); });
+
+  document.querySelectorAll('.modal-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      const isLogin = this.dataset.tab === 'login';
+      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+      drawCaptcha();
+    });
+  });
+
+  function drawCaptchaOn(id) {
+    const c = document.getElementById(id); if (!c) return '';
+    const ctx = c.getContext('2d'); c.width = 85; c.height = 38;
+    ctx.fillStyle = '#1a1714'; ctx.fillRect(0, 0, 85, 38);
+    const chars = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; let code = '';
+    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random()*chars.length)];
+    c.dataset.code = code;
+    ctx.font = 'bold 18px "Microsoft YaHei"';
+    for (let i = 0; i < 4; i++) {
+      ctx.save(); ctx.translate(14+i*19, 16+Math.random()*10);
+      ctx.rotate((Math.random()-0.5)*0.35);
+      ctx.fillStyle = `hsl(${200+Math.random()*40},45%,40%)`;
+      ctx.fillText(code[i], 0, 0); ctx.restore();
+    }
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.moveTo(Math.random()*85,Math.random()*38);
+      ctx.lineTo(Math.random()*85,Math.random()*38);
+      ctx.strokeStyle = `rgba(138,172,184,${0.1+Math.random()*0.15})`; ctx.stroke();
+    }
+    return code;
+  }
+  function drawCaptcha() {
+    const code = drawCaptchaOn('captchaCanvas');
+    drawCaptchaOn('regCaptchaCanvas');
+    const rc = document.getElementById('regCaptchaCanvas');
+    if (rc) rc.dataset.code = code;
+  }
+  document.getElementById('captchaCanvas').addEventListener('click', drawCaptcha);
+  document.getElementById('regCaptchaCanvas').addEventListener('click', drawCaptcha);
+
+  function handleLogin(e) { e.preventDefault();
+    const inp = document.getElementById('loginCaptcha').value.trim().toUpperCase();
+    const real = document.getElementById('captchaCanvas').dataset.code;
+    if (!inp) { alert('请输入验证码'); return false; }
+    if (inp !== real) { alert('验证码错误'); drawCaptcha(); return false; }
+    alert('登录成功！'); modalLogin.classList.remove('show'); return false; }
+
+  function handleRegister(e) { e.preventDefault();
+    const inp = document.getElementById('regCaptcha').value.trim().toUpperCase();
+    const real = document.getElementById('regCaptchaCanvas').dataset.code;
+    if (!inp) { alert('请输入验证码'); return false; }
+    if (inp !== real) { alert('验证码错误'); drawCaptcha(); return false; }
+    alert('注册成功！'); modalLogin.classList.remove('show'); return false; }
+
+  // ============ 展品筛选（三组独立） ============
+  const grid = document.getElementById('exhibitGrid');
+  const noRes = document.getElementById('noResults');
+  const cards = grid.querySelectorAll('.exhibit-card');
+  const searchInp = document.getElementById('searchInput');
+  const groups = document.querySelectorAll('.filter-group');
+
+  // 获取每组当前激活的标签
+  function getActiveCats() {
+    const cats = [];
+    groups.forEach(g => {
+      const a = g.querySelector('.filter-tag.active');
+      cats.push(a ? a.dataset.cat : 'all');
+    });
+    return cats;
+  }
+
+  function doFilter() {
+    const activeCats = getActiveCats();
+    const kw = searchInp.value.trim().toLowerCase();
+    let visible = 0;
+
+    cards.forEach(card => {
+      const cardCats = card.dataset.cats.split(' ');
+      // 三组各自匹配（AND 逻辑），'all' 表示该组不过滤
+      const match = activeCats.every(ac => ac === 'all' || cardCats.includes(ac));
+      const matchKw = !kw || card.textContent.toLowerCase().includes(kw);
+      const show = match && matchKw;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+
+    noRes.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  // 筛选标签 — 每组独立切换
+  document.querySelectorAll('.filter-tag').forEach(tag => {
+    tag.addEventListener('click', function() {
+      const group = this.parentElement;
+      group.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      doFilter();
+    });
+  });
+
+  // 搜索
+  document.getElementById('searchBtn').addEventListener('click', doFilter);
+  searchInp.addEventListener('keydown', e => { if (e.key === 'Enter') doFilter(); });
+  searchInp.addEventListener('input', doFilter);
+
+  // 重置
+  document.getElementById('btnReset').addEventListener('click', () => {
+    document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+    document.querySelector('.filter-tag[data-cat="all"]').classList.add('active');
+    searchInp.value = '';
+    doFilter();
+  });
+
+  // 3D模态框
+  const modal3D = document.getElementById('modal3D');
+  document.getElementById('btn3D').addEventListener('click', () => modal3D.classList.add('show'));
+  document.getElementById('modalClose3D').addEventListener('click', () => modal3D.classList.remove('show'));
+  modal3D.addEventListener('click', e => { if (e.target === modal3D) modal3D.classList.remove('show'); });
+  </script>
+</body>
+</html>

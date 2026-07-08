@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>JS对象，JSON对象，字符串的互相转换</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: auto;
+    }
+  </style>
+  <!--引入three.js三维引擎-->
+  <!-- <script src="http://yg-cup.test.upcdn.net/three.js-R125/build/three.js"></script> -->
+  <!-- <script src="..\OrbitControls.js"></script> -->
+  <!-- <script src="http://yg-cup.test.upcdn.net/three.js-R125/examples/js/controls/OrbitControls.js"></script>   -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.172.0/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+      }      
+    }    
+  </script>
+</head>
+
+<body>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    //——————————————————————————————————————————————————————————————
+    //全局变量，g表示global
+    let g_scene, g_camera, g_renderer, g_controls;
+    let g_mixer=null;//声明一个混合器变量    
+    let g_clock;  // 创建一个时钟对象Clock
+    let g_skeleton;
+
+    //***************程序主逻辑********************
+    init();//初始化
+    loop();//循环开始
+
+
+    //循环运行update，render
+    function loop() {
+      requestAnimationFrame(loop);
+      update();
+      render();
+    }
+
+    function update() {
+        
+        // if (g_mixer !== null) {
+        //   //clock.getDelta()方法获得两帧的时间间隔        
+        //   g_mixer.update(g_clock.getDelta()); // 更新混合器相关的时间
+        // }
+        // 渲染一帧，重置一次影响系数
+        // 设置关节角度
+        // g_skeleton.bones[1].rotateX(Math.PI/20);
+        g_skeleton.bones[0].translateX = 250;
+        g_skeleton.bones[1].rotation.x = 0.5;
+        g_skeleton.bones[2].rotation.x = 0.5;
+        g_skeleton.bones[3].translateX = 250;
+    
+    }
+
+    //渲染
+    function render() {
+      g_renderer.render(g_scene, g_camera);
+    }
+    
+    //将需要初始化的放在该方法中统一初始化
+    function init() {
+      g_clock = new THREE.Clock();
+      initScene();//初始化场景   
+      initCamera();//初始化相机
+      initRenender();//初始化渲染器
+      initLight();//初始化光线
+
+      setWindown();//窗体的设置
+      setEventsMouse();//定义鼠标事件
+      setKeyEvents();//定义键盘按键事件       
+      setOrbitControl();//设置Orbit控制    
+      setMesh();//定义场景中的物体
+    }
+
+    //*************************************************
+    //初始化场景
+    function initScene() {
+      g_scene = new THREE.Scene();//创建场景
+
+      let axisHelper = new THREE.AxesHelper(250);
+      g_scene.add(axisHelper);
+    }
+
+    //初始化相机
+    function initCamera() {
+      let k = window.innerWidth / window.innerHeight; //窗口宽高比
+      let s = 150; 
+      
+      // g_camera = new THREE.OrthographicCamera(-s * k, s * k, s, -s, 1, 1000);
+      g_camera = new THREE.PerspectiveCamera(60, k, 1, 1000);
+      g_camera.position.set(200, 300, 200); //设置相机位置
+      g_camera.lookAt(g_scene.position); //设置相机方向(指向的场景对象)
+    }
+
+    //初始化渲染器
+    function initRenender() {
+      //创建渲染器
+      g_renderer = new THREE.WebGLRenderer();
+      g_renderer.setSize(window.innerWidth, window.innerHeight);
+      g_renderer.setClearColor(0xb9d3ff, 1); //设置背景颜色
+      document.body.appendChild(g_renderer.domElement); //body元素中插入canvas对象, 渲染到浏览器
+    }
+
+    //初始化光源
+    function initLight() {
+      //点光源
+      let light_point = new THREE.PointLight(0xffffff);
+      light_point.position.set(400, 200, 300); //点光源位置
+      light_point.decay = 0;
+      g_scene.add(light_point); //点光源添加到场景中
+      //环境光
+      let ambient = new THREE.AmbientLight(0x444444);
+      g_scene.add(ambient);
+      //聚光灯
+      // let light_spot = new THREE.SpotLight(0x00ffff);
+      // light_spot.position.set(-20, 80, -100); //点光源位置
+      // light_spot.angle = 0.5;
+      // g_scene.add(light_spot); //点光源添加到场景中
+
+      // let spotLightHelper = new THREE.SpotLightHelper( light_spot );
+      // g_scene.add( spotLightHelper );
+    }
+
+    //*************************************************
+    //响应resize消息，设置窗口尺寸并重设相机投影参数
+    function setWindown() {
+      //加入事件监听器,窗口自适应
+      window.addEventListener('resize', function () {
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        g_renderer.setSize(width, height);
+        g_camera.aspect = width / height;
+        g_camera.updateProjectionMatrix();
+      });
+    }
+
+    //定义鼠标事件
+    function setEventsMouse() {
+      //点击了鼠标左键
+      window.addEventListener('click', function (e) {
+        if (e.button === 0) {
+          console.log("点击了鼠标左键");
+        }
+      });
+
+      //点击了鼠标右键
+      window.addEventListener('contextmenu', function (e) {
+        if (e.button === 2) {
+          console.log("点击了鼠标右键");
+        }
+      });
+
+      //鼠标移动坐标2D坐标
+      window.addEventListener('mousemove', function (e) {
+        // console.log('x:' + e.x);
+        // console.log('y:' + e.y);
+      });
+
+    }
+
+    //定义键盘按键事件
+    function setKeyEvents() {
+      window.addEventListener('keydown', function (e) {
+        console.log(e);
+      });
+    }
+
+    //定义控制
+    function setOrbitControl() {
+      //轨道控制 镜头的移动
+      g_controls = new OrbitControls(g_camera, g_renderer.domElement);
+    }
+
+    //定义场景中的网格物体
+    function setMesh() {      
+      /**
+       * 创建骨骼网格模型SkinnedMesh
+       */
+      // 创建一个圆柱几何体，高度120，顶点坐标y分量范围[-60,60]
+      var geometry = new THREE.CylinderGeometry(10, 10, 120, 5, 10);
+      geometry.translate(0, 60, 0); //平移后，y分量范围[0,120]
+      console.log("Cylinder position:", geometry.attributes.position); //控制台查看顶点坐标
+      //
+      /**
+       * 设置几何体对象Geometry的蒙皮索引skinIndices、权重skinWeights属性
+       * 实现一个模拟腿部骨骼运动的效果
+       */
+      //遍历几何体顶点，为每一个顶点设置蒙皮索引、权重属性
+      //根据y来分段，0~60一段、60~100一段、100~120一段
+      const position = geometry.attributes.position;
+      const vertex = new THREE.Vector3();
+      const skinIndices = [];
+      const skinWeights = [];
+      let weight;
+      for (var i = 0; i < position.count; i++) {
+        vertex.fromBufferAttribute( position, i ); //第i个顶点
+        if (vertex.y <= 60) {
+          // 设置每个顶点蒙皮索引属性  受根关节Bone1, Bone2影响
+          skinIndices.push( 0, 1, 0, 0 );	
+          // 设置每个顶点蒙皮权重属性, 影响该顶点关节Bone1对应权重是1-vertex.y/60
+          weight = 1-vertex.y/60;
+          skinWeights.push( weight, 1-weight, 0, 0 );
+        } else if (60 < vertex.y && vertex.y <= 60 + 40) {
+          // (1, 2, 0, 0)表示对应顶点受关节Bone2影响，也就是说目前他受标号为1, 2的Bone影响，本来他可以受4个bone影响的，但这里它只受这2个bone的影响。
+          skinIndices.push( 1, 2, 0, 0 );
+          // 影响该顶点关节Bone2对应权重是1-(vertex.y-60)/40
+          weight = 1-(vertex.y-60)/40;
+          skinWeights.push( weight, 1-weight, 0, 0);
+        } else if (60 + 40 < vertex.y && vertex.y <= 60 + 40 + 20) {
+          // (2, 3, 0, 0)表示对应顶点受关节Bone2, Bone3影响
+          skinIndices.push( 2, 3, 0, 0 );
+          // 影响该顶点关节Bone3对应权重是1-(vertex.y-100)/20
+          weight = 1-(vertex.y-100)/20;
+          skinWeights.push( weight, 1-weight, 0, 0);
+        }
+      }
+      geometry.setAttribute( 'skinIndex', new THREE.Uint16BufferAttribute( skinIndices, 4 ) );
+      geometry.setAttribute( 'skinWeight', new THREE.Float32BufferAttribute( skinWeights, 4 ) );
+      
+      // 材质对象
+      var material = new THREE.MeshPhongMaterial({
+        // skinning: true, //允许蒙皮动画，新版本中不需要了
+        // wireframe:true,
+      });
+      // 创建骨骼网格模型
+      var SkinnedMesh = new THREE.SkinnedMesh(geometry, material);
+      // SkinnedMesh.position.set(50, 120, 50); //设置网格模型位置
+      // SkinnedMesh.rotateX(Math.PI); //旋转网格模型
+      g_scene.add(SkinnedMesh); //网格模型添加到场景中
+
+      /**
+       * 骨骼系统
+       */
+      var Bone0 = new THREE.Bone(); //关节0，用来作为根关节
+      var Bone1 = new THREE.Bone(); //关节1
+      var Bone2 = new THREE.Bone(); //关节2
+      var Bone3 = new THREE.Bone(); //关节3
+      // 设置关节父子关系   多个骨头关节构成一个树结构
+      Bone0.add(Bone1);
+      Bone1.add(Bone2);
+      Bone2.add(Bone3);
+      // 设置关节之间的相对位置
+      //根关节Bone1默认位置是(0,0,0)
+      Bone0.position.y = 0;
+      Bone1.position.y = 60; //Bone1相对父对象Bone0位置
+      Bone2.position.y = 40; //Bone2相对父对象Bone1位置
+      Bone3.position.y = 20; //Bone3相对父对象Bone2位置
+      // 所有Bone对象插入到Skeleton中，全部设置为.bones属性的元素
+      g_skeleton = new THREE.Skeleton([Bone0, Bone1, Bone2, Bone3]); //创建骨骼系统
+      console.log("bones:", g_skeleton.bones);
+      // 返回所有关节的世界坐标
+      // skeleton.bones.forEach(elem => {
+      //   console.log(elem.getWorldPosition(new THREE.Vector3()));
+      // });
+      //骨骼关联网格模型
+      SkinnedMesh.add(Bone0); //根骨头关节添加到网格模型
+      SkinnedMesh.bind(g_skeleton); //网格模型绑定到骨骼系统
+      console.log(SkinnedMesh);
+      /**
+       * 骨骼辅助显示
+       */
+      var skeletonHelper = new THREE.SkeletonHelper(SkinnedMesh);
+      g_scene.add(skeletonHelper);
+      
+    }
+
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>各种材质的展示</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: auto;
+    }
+  </style>
+  <!--引入three.js三维引擎-->
+  <script src="http://yg-cup.test.upcdn.net/three.js-R125/build/three.js"></script>
+  <!-- <script src="..\OrbitControls.js"></script> -->
+  <script src="http://yg-cup.test.upcdn.net/three.js-R125/examples/js/controls/OrbitControls.js"></script>
+</head>
+
+<body>
+
+  <!--**********************Shader程序***************************-->
+  <script id="vertexShader" type="x-shader/x-vertex">  #version 300 es
+    precision mediump float;
+    precision mediump int;
+
+    uniform mat4 modelViewMatrix;
+    uniform mat4 projectionMatrix;
+
+    uniform float time;
+
+    in vec3 position;
+    out vec3 vPosition;
+
+    void main() {
+
+        vPosition = position;
+        vec3 mPosition = position;
+        // mPosition.x *= 0.5;
+        // mPosition.x *= time;
+        float amplitude = 5.0;
+        float frequency = 0.1;
+        float phase = 1.0;
+        vec2 dir = vec2(1.0, 1.0);
+        float i = mPosition.x + 100.0;
+        float j = mPosition.y + 100.0;
+        mPosition.z = amplitude * sin((dir.x*i+dir.y*j)*frequency + time*phase);
+        // mPosition.z = 0.0;
+
+        gl_Position = projectionMatrix * modelViewMatrix * vec4( mPosition, 1.0 );
+
+    }
+
+  </script>
+
+  <script id="fragmentShader" type="x-shader/x-fragment">  #version 300 es  
+    precision mediump float;
+    precision mediump int;
+
+    uniform float ratio;
+    in vec3 vPosition;
+    out vec4 outputColor;
+
+    void main() {
+        vec3 center = vec3( 0.0,0.0,0.0 );
+        float dist=  distance(vPosition, center)/200.0;
+        dist = clamp(dist,0.0,1.0);
+        float color = 1.0-dist ;
+        //gl_FragColor =  vec4( color*ratio, color*ratio, 0.0, dist );  //WebGL 1.0使用
+        outputColor =  vec4( color*ratio, color*ratio, 0.0, dist );
+
+    }
+  </script>
+
+  <!--***************************主程序********************************-->
+  <script type="text/javascript">
+    //全局变量，g表示global
+    let g_scene, g_camera, g_renderer, g_controls;
+    let g_mesh;
+    let g_nextStep = 0;
+    let g_time = 0;    
+
+    //***************程序主逻辑********************
+    init();//初始化
+    loop();//循环开始
+
+
+    //循环运行update，render
+    function loop() {
+      requestAnimationFrame(loop);
+      update();
+      render();
+    }
+
+    function update() {
+      // g_nextStep = g_nextStep + 0.002;
+      if (g_nextStep > 1)
+        g_nextStep = 0;
+      
+      g_time += 0.03;
+      g_mesh.material.uniforms.ratio.value = g_nextStep;
+      g_mesh.material.uniforms.time.value = g_time;
+    }
+
+    //渲染
+    function render() {
+      g_renderer.render(g_scene, g_camera);
+    }
+
+    //将需要初始化的放在该方法中统一初始化
+    function init() {
+      initScene();//初始化场景   
+      initCamera();//初始化相机
+      initRenender();//初始化渲染器
+      initLight();//初始化光线
+
+      setWindown();//窗体的设置
+      setEventsMouse();//定义鼠标事件
+      setKeyEvents();//定义键盘按键事件       
+      setOrbitControl();//设置Orbit控制    
+      setMesh();//定义场景中的物体
+    }
+
+    //*************************************************
+    //初始化场景
+    function initScene() {
+      g_scene = new THREE.Scene();//创建场景
+
+      let axisHelper = new THREE.AxesHelper(250);
+      g_scene.add(axisHelper);
+    }
+
+    //初始化相机
+    function initCamera() {
+      let k = window.innerWidth / window.innerHeight; //窗口宽高比
+      let s = 150;
+
+      // g_camera = new THREE.OrthographicCamera(-s * k, s * k, s, -s, 1, 1000);
+      g_camera = new THREE.PerspectiveCamera(60, k, 1, 1000);
+      g_camera.position.set(200, 300, 200); //设置相机位置
+      g_camera.lookAt(g_scene.position); //设置相机方向(指向的场景对象)
+    }
+
+    //初始化渲染器
+    function initRenender() {
+      //创建渲染器
+      var canvas = document.createElement( 'canvas' );
+      var  gl = canvas.getContext('webgl2');  //为了使用WebGL 2.0
+      var isWebGL2 = true;
+      if (!gl) { // try to fallback to webgl 1
+          gl = canvas.getContext('webgl') ||
+                canvas.getContext('experimental-webgl');
+        isWebGL2 = false;
+      }
+      if (!gl) {
+          console.log('your browser does not support WebGL');
+      }
+      
+      g_renderer = new THREE.WebGLRenderer( { canvas: canvas, context: gl } );
+      // g_renderer = new THREE.WebGLRenderer();
+      g_renderer.setSize(window.innerWidth, window.innerHeight);
+      g_renderer.setClearColor(0xb9d3ff, 1); //设置背景颜色
+      document.body.appendChild(g_renderer.domElement); //body元素中插入canvas对象, 渲染到浏览器
+    }
+
+    //初始化光源
+    function initLight() {
+      //点光源
+      let light_point = new THREE.PointLight(0xffffff);
+      light_point.position.set(400, 200, 300); //点光源位置
+      g_scene.add(light_point); //其实对用shader来绘制的物体没有作用，因为都用shader来绘制了
+      //环境光
+      let ambient = new THREE.AmbientLight(0x444444);
+      g_scene.add(ambient);  //其实对用shader来绘制的物体没有作用。
+      //聚光灯
+      // let light_spot = new THREE.SpotLight(0x00ffff);
+      // light_spot.position.set(-20, 80, -100); //点光源位置
+      // light_spot.angle = 0.5;
+      // g_scene.add(light_spot); //点光源添加到场景中
+
+      // let spotLightHelper = new THREE.SpotLightHelper( light_spot );
+      // g_scene.add( spotLightHelper );
+    }
+
+    //*************************************************
+    //响应resize消息，设置窗口尺寸并重设相机投影参数
+    function setWindown() {
+      //加入事件监听器,窗口自适应
+      window.addEventListener('resize', function () {
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        g_renderer.setSize(width, height);
+        g_camera.aspect = width / height;
+        g_camera.updateProjectionMatrix();
+      });
+    }
+
+    //定义鼠标事件
+    function setEventsMouse() {
+      //点击了鼠标左键
+      window.addEventListener('click', function (e) {
+        if (e.button === 0) {
+          console.log("点击了鼠标左键");
+        }
+      });
+
+      //点击了鼠标右键
+      window.addEventListener('contextmenu', function (e) {
+        if (e.button === 2) {
+          console.log("点击了鼠标右键");
+        }
+      });
+
+      //鼠标移动坐标2D坐标
+      window.addEventListener('mousemove', function (e) {
+        // console.log('x:' + e.x);
+        // console.log('y:' + e.y);
+      });
+
+    }
+
+    //定义键盘按键事件
+    function setKeyEvents() {
+      window.addEventListener('keydown', function (e) {
+        console.log(e);
+      });
+    }
+
+    //定义控制
+    function setOrbitControl() {
+      //轨道控制 镜头的移动
+      g_controls = new THREE.OrbitControls(g_camera, g_renderer.domElement);
+    }
+
+    //定义场景中的网格物体
+    function setMesh() {
+      
+    // var geometry = new THREE.BoxGeometry(100, 100, 100); //创建一个立方体几何对象Geometry
+    // var material = new THREE.MeshLambertMaterial({
+    //   color: 0x0000ff
+    // }); //材质对象Material
+    // var mesh = new THREE.Mesh(geometry, material); //网格模型对象Mesh
+    // scene.add(mesh); //网格模型添加到场景中
+    //******************************
+      const geometry = new THREE.PlaneBufferGeometry(200, 200, 32, 32);
+      const shaderMaterial = new THREE.RawShaderMaterial({
+          uniforms: {
+              ratio: {
+                  value: 0.0
+              },
+              time: {
+                value: 0.0
+              }
+          },
+          vertexShader: document.getElementById('vertexShader').textContent,
+          fragmentShader: document.getElementById('fragmentShader').textContent,
+      });
+
+      // var material = new THREE.MeshLambertMaterial({
+      //   color: 0x0000ff
+      // });
+
+      g_mesh = new THREE.Mesh(geometry, shaderMaterial);
+      // const plane = new THREE.Mesh(geometry, material);
+      // plane.rotateX(-Math.PI / 2);
+      g_scene.add(g_mesh);
+
+    }
+
+  </script>
+
+  
+
+</body>
+
+</html>

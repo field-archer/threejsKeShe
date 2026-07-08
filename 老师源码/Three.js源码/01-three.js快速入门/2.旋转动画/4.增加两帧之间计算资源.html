@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>人为增加两帧间的计算消耗</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: auto;
+    }
+  </style>
+  <!--引入three.js三维引擎-->
+  <!-- <script src="..\three.js"></script> -->
+  <!-- <script src="http://yg-cup.test.upcdn.net/three.js-R125/build/three.js"></script> -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.172.0/three.module.js"
+      }      
+    }    
+  </script>
+</head>
+
+<body>
+  <script type="module">
+    import * as THREE from "three";
+    //********************创建场景对象Scene***********************
+    let scene = new THREE.Scene();
+    
+    //******创建网格模型**********
+    let geometry = new THREE.BoxGeometry(50, 50, 100); //创建一个立方体几何对象Geometry
+    let material = new THREE.MeshLambertMaterial({
+      color: 0x0000ff
+    });
+    let mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+    // mesh.translateX(100);
+
+    //*****设置光源*********
+    //点光源
+    let point = new THREE.PointLight(0xffffff);
+    point.position.set(400, 200, 300); //点光源位置
+    point.decay = 0;
+    scene.add(point); //点光源添加到场景中
+    //环境光
+    let ambient = new THREE.AmbientLight(0x444444);
+    scene.add(ambient);
+
+    //****************************设置相机****************************
+    let width = window.innerWidth; //窗口宽度
+    let height = window.innerHeight; //窗口高度
+    let k = width / height; //窗口宽高比
+    let s = 200; //三维场景显示范围控制系数，系数越大，显示的范围越大
+    //创建相机对象
+    // let camera = new THREE.OrthographicCamera(-s * k, s * k, s, -s, 1, 1000);
+    let camera = new THREE.PerspectiveCamera(60, k, 1, 1000);
+    camera.position.set(200, 300, 200); //设置相机位置
+    camera.lookAt(scene.position); //设置相机方向(指向的场景对象)
+    console.log(scene.position);
+    
+    //*************************创建渲染器对象**************************
+    let renderer = new THREE.WebGLRenderer();
+    renderer.setSize(width, height);//设置渲染区域尺寸
+    renderer.setClearColor(0xb9d3ff, 1); //设置背景颜色
+    document.body.appendChild(renderer.domElement); //body元素中插入canvas对象
+
+    let T0 = new Date();//上次时间
+    let n=0;
+    myRender();
+
+    //********************************************
+    // 渲染函数
+    function myRender() {
+      // 进行循环计算，占用CPU计算资源，延迟时间
+      for (let i = 0; i < 10000; i++) {
+        for (let j = 0; j < 10000; j++) {
+          n+=1
+        }
+      }
+        let T1 = new Date();//本次时间
+        let t = T1-T0;//时间差
+        console.log("两帧间隔："+t);//两帧之间时间间隔  单位：ms
+        console.log("帧速率："+Math.round(1000/t));//渲染频率
+        T0 = T1;//把本次时间赋值给上次时间
+        renderer.render(scene,camera);//执行渲染操作
+        mesh.rotateY(0.01);//每次绕y轴旋转0.01弧度
+        requestAnimationFrame(myRender);//请求再次执行渲染函数render，渲染下一帧
+    }
+
+  </script>
+
+</body>
+
+</html>

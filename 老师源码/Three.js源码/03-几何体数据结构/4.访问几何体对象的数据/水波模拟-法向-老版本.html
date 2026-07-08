@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>源码对应电子书:百度"three.js 郭隆邦"</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      /* 隐藏body窗口区域滚动条 */
+    }
+  </style>
+  <!--引入three.js三维引擎-->
+  <script src="http://www.yanhuangxueyuan.com/versions/threejsR92/build/three.js"></script>
+  <!-- 引入threejs扩展控件OrbitControls.js -->
+  <script src="http://www.yanhuangxueyuan.com/versions/threejsR92/examples/js/controls/OrbitControls.js"></script>
+</head>
+
+<body>
+  <script>
+    //************变量定义*************************
+    var toRad = Math.PI / 180;
+    var row=20, col=20;
+    var scene = new THREE.Scene();
+    // function wave(amplitude:Float, frequency:Float, phase:Float, time: Float, dir:Vector2)
+    var amplitude = 8.0;
+    var frequency = 0.5;
+    var phase = 1.0;
+    var time = 0.8;
+    var dir = new THREE.Vector2(1, 1);
+
+    var v0 = new THREE.Vector3();
+    var v1 = new THREE.Vector3();
+    var v2 = new THREE.Vector3();
+    var vec1 = new THREE.Vector3();
+    var vec2 = new THREE.Vector3();
+    var vecNormal = new THREE.Vector3();
+
+    // function computerNormal();
+    /**
+     * 创建网格模型
+     */
+    var geometry = new THREE.PlaneGeometry(300, 300, row, col);
+    // geometry = new THREE.SphereGeometry(300, 300, row, col);
+    var material = new THREE.MeshPhongMaterial({
+      color: 0x00aaaa,
+      specular: 0xaa0000,
+      shininess: 100,
+      // wireframe: true,
+      // vertexColors: THREE.VertexColors,
+      vertexColors: THREE.FaceColors,
+      side: THREE.DoubleSide,
+      // transparent:true,//开启透明度
+      // opacity:0.5,//设置透明度具体值
+    }); //材质对象Material
+    waveFaceColor();
+    geometry.rotateX(-90 * toRad);
+    // geometry.verticesNeedUpdate = true;
+
+    var mesh = new THREE.Mesh(geometry, material); //网格模型对象Mesh
+    scene.add(mesh); //网格模型添加到场景中
+    var sceneAxes = new THREE.AxesHelper(250);
+    scene.add(sceneAxes);
+
+    // console.log(mesh);
+    // console.log(geometry);
+
+    /**
+     * 光源设置
+     */
+    //点光源
+    var point = new THREE.PointLight(0xeeeeee, 1, 1000);
+    point.position.set(-400, 100, -300); //点光源位置
+    scene.add(point); //点光源添加到场景中
+
+    var sphereSize = 20;
+    var pointLightHelper = new THREE.PointLightHelper( point, sphereSize, 0xff0000 );
+    scene.add( pointLightHelper );
+
+    //环境光
+    var ambient = new THREE.AmbientLight(0x999999);
+    scene.add(ambient);
+
+    /**
+     * 相机设置
+     */
+    var width = window.innerWidth; //窗口宽度
+    var height = window.innerHeight; //窗口高度
+    var k = width / height; //窗口宽高比
+    var s = 150; //三维场景显示范围控制系数，系数越大，显示的范围越大
+    //创建相机对象
+    // var camera = new THREE.OrthographicCamera(-s * k, s * k, s, -s, 1, 1000);
+    var camera = new THREE.PerspectiveCamera(60, k, 1, 10000);
+    camera.position.set(200, 200, 200); //设置相机位置
+    camera.lookAt(scene.position); //设置相机方向(指向的场景对象)
+    /**
+     * 创建渲染器对象
+     */
+    var renderer = new THREE.WebGLRenderer();
+    renderer.setSize(width, height); //设置渲染区域尺寸
+    renderer.setClearColor(0xb9d3ff, 1); //设置背景颜色
+    document.body.appendChild(renderer.domElement); //body元素中插入canvas对象
+
+    var controls = new THREE.OrbitControls(camera,renderer.domElement);
+    // wave(amplitude, frequency, phase, time, dir);
+    render();
+
+//*******************************************************************
+//*******************************************************************
+// 渲染函数
+    function render() {
+      renderer.render(scene, camera); //执行渲染操作
+      wave(amplitude, frequency, phase, time, dir);
+      // computerNormal();
+      time += 0.08;
+      requestAnimationFrame(render);//请求再次执行渲染函数render，渲染下一帧
+      // console.log(geometry.vertices[0].y);
+    }
+
+    function waveFaceColor()
+    {
+      var faceNum = geometry.faces.length;
+
+      for(var i=0; i<faceNum; i++)
+      {
+        var color1 = new THREE.Color(0xaaaaaa);
+        var color2 = new THREE.Color(0x00aaaa);
+        geometry.faces[i].color = color1;
+        geometry.faces[i].vertexColors.push(color2, color2, color2);
+      }
+        // geometry.elementsNeedUpdate = true;
+    }
+
+
+    function wave(amplitude, frequency, phase, time, dir)
+    {
+      for (var i = 0; i <= row+1; i++) {
+          for (var j = 0; j <= col; j++) {
+            var waterHight = amplitude * Math.sin((dir.x*i+dir.y*j)*frequency + time*phase);
+            geometry.vertices[i*col+j].y = waterHight;
+          }
+      }
+      // geometry.verticesNeedUpdate = true;
+      computerNormal();
+      // geometry.computeFaceNormals();   //此函数没有作用，因其只计算了面法向，而没有给顶点赋法向值
+      // geometry.computeFlatVertexNormals();
+      // geometry.computeVertexNormals();
+      geometry.elementsNeedUpdate = true;
+      // console.log("faceNormal", geometry.faces);
+    }
+
+    function computerNormal()   //自己编的计算法向的函数
+    {
+      var faceNum = geometry.faces.length;
+      for(var i=0; i<faceNum; i++)
+      {
+        v0 = geometry.vertices[geometry.faces[i].a];
+        v1 = geometry.vertices[geometry.faces[i].b];
+        v2 = geometry.vertices[geometry.faces[i].c];
+
+        vec1.subVectors(v1, v0);
+        vec2.subVectors(v2, v0);
+        vec1.normalize();
+        vec2.normalize();
+
+        vecNormal = vec1.cross(vec2);
+        // geometry.faces[i].normal.set(vecNormal.x, vecNormal.y, vecNormal.z);;
+        // geometry.faces[i].normal = new THREE.Vector3(vec1.cross(vec2));
+
+        // console.log("v0v1v2", v0, v1, v2);
+        // console.log("vec1", vec1);
+        // console.log("vecNormal", vecNormal);
+
+        // geometry.faces[i].vertexNormals.push(vecNormal, vecNormal, vecNormal);
+        geometry.faces[i].vertexNormals[0].set(vecNormal.x, vecNormal.y, vecNormal.z);
+        geometry.faces[i].vertexNormals[1].set(vecNormal.x, vecNormal.y, vecNormal.z);
+        geometry.faces[i].vertexNormals[2].set(vecNormal.x, vecNormal.y, vecNormal.z);
+
+        // console.log("vecNormal", vecNormal);
+        // console.log("faceNormal", geometry.faces[i].vertexNormals);
+
+      }
+        geometry.elementsNeedUpdate = true;
+    }
+
+  </script>
+
+</body>
+
+</html>

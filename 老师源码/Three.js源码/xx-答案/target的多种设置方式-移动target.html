@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>点光源，环境光，平行光，聚光灯</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: auto;
+    }
+  </style>
+  <!--引入three.js三维引擎-->
+  <script src="http://yg-cup.test.upcdn.net/three.js-R125/build/three.js"></script>
+  <!-- <script src="..\OrbitControls.js"></script> -->
+  <script src="http://yg-cup.test.upcdn.net/three.js-R125/examples/js/controls/OrbitControls.js"></script>
+</head>
+
+<body>
+  <script type="text/javascript">
+    //全局变量，g表示global
+    let g_scene, g_camera, g_renderer, g_controls;
+    let g_spotLight, g_directionalLight;
+    let g_spotLightHelper, g_directLightHelper;
+    let g_spotLight_target;
+
+    //***************程序主逻辑********************
+    init();//初始化
+    loop();//循环开始
+
+
+    //循环运行update，render
+    function loop() {
+      requestAnimationFrame(loop);
+      update();
+      render();
+    }
+
+    function update() {
+        //物体随着XY轴旋转
+        //cube.rotation.x +=0.01;
+        //cube.rotation.y += 0.005;
+        // g_spotLightHelper.update();
+      }
+
+    //渲染
+    function render() {
+      g_renderer.render(g_scene, g_camera);
+    }
+    
+    //将需要初始化的放在该方法中统一初始化
+    function init() {
+      initScene();//初始化场景   
+      initCamera();//初始化相机
+      initRenender();//初始化渲染器
+      initLight();//初始化光线
+
+      setWindown();//窗体的设置
+      setEventsMouse();//定义鼠标事件
+      setKeyEvents();//定义键盘按键事件       
+      setOrbitControl();//设置Orbit控制    
+      setMesh();//定义场景中的物体
+    }
+
+    //*************************************************
+    //初始化场景
+    function initScene() {
+      g_scene = new THREE.Scene();//创建场景
+
+      let axisHelper = new THREE.AxesHelper(250);
+      g_scene.add(axisHelper);
+    }
+
+    //初始化相机
+    function initCamera() {
+      let k = window.innerWidth / window.innerHeight; //窗口宽高比
+      let s = 150; 
+      
+      // g_camera = new THREE.OrthographicCamera(-s * k, s * k, s, -s, 1, 1000);
+      g_camera = new THREE.PerspectiveCamera(60, k, 1, 10000);
+      g_camera.position.set(200, 300, 200); //设置相机位置
+      g_camera.lookAt(g_scene.position); //设置相机方向(指向的场景对象)
+    }
+
+    //初始化渲染器
+    function initRenender() {
+      //创建渲染器
+      g_renderer = new THREE.WebGLRenderer();
+      g_renderer.setSize(window.innerWidth, window.innerHeight);
+      g_renderer.setClearColor(0xb9d3ff, 1); //设置背景颜色
+      document.body.appendChild(g_renderer.domElement); //body元素中插入canvas对象, 渲染到浏览器
+    }
+
+    //初始化光源
+    function initLight() {
+      //环境光
+      let ambient = new THREE.AmbientLight(0x444444);
+      
+      //点光源
+      let light_point = new THREE.PointLight(0xffffff);
+      light_point.position.set(400, 200, 300); //点光源位置
+      
+      //聚光灯
+      g_spotLight = new THREE.SpotLight(0xff0000);
+      g_spotLight.position.set(200, 300, 100);
+      // spotLight.target = g_spotLightTarget;  //目前还不能设置这个，因为这个target还没有呢。
+      g_spotLight.angle = Math.PI / 10;      
+      g_spotLightHelper = new THREE.SpotLightHelper(g_spotLight);
+      
+
+      // 方向光
+      g_directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);//第二个参数表示光的强度
+      // 设置光源的方向：通过光源position属性和目标指向对象的position属性计算
+      // 注意：位置属性在这里不代表方向光的位置，你可以认为方向光没有位置
+      g_directionalLight.position.set(160, 200, 100);
+      // directionalLight.target = g_dirLightTarget;//目前还不能设置这个，因为这个target还没有呢。
+      g_directLightHelper = new THREE.DirectionalLightHelper(g_directionalLight, 25);
+      
+      //******************************
+      g_scene.add(light_point);
+      g_scene.add(ambient);
+      g_scene.add(g_spotLight);
+      g_scene.add(g_directionalLight);
+
+      g_scene.add( g_spotLightHelper );
+      g_scene.add( g_directLightHelper );
+    }
+
+    //*************************************************
+    //响应resize消息，设置窗口尺寸并重设相机投影参数
+    function setWindown() {
+      //加入事件监听器,窗口自适应
+      window.addEventListener('resize', function () {
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        g_renderer.setSize(width, height);
+        g_camera.aspect = width / height;
+        g_camera.updateProjectionMatrix();
+      });
+    }
+
+    //定义鼠标事件
+    function setEventsMouse() {
+      //点击了鼠标左键
+      window.addEventListener('click', function (e) {
+        if (e.button === 0) {
+          console.log("点击了鼠标左键");
+        }
+      });
+
+      //点击了鼠标右键
+      window.addEventListener('contextmenu', function (e) {
+        if (e.button === 2) {
+          console.log("点击了鼠标右键");
+        }
+      });
+
+      //鼠标移动坐标2D坐标
+      window.addEventListener('mousemove', function (e) {
+        // console.log('x:' + e.x);
+        // console.log('y:' + e.y);
+      });
+
+    }
+
+    //定义键盘按键事件
+    function setKeyEvents() {
+      window.addEventListener('keydown', function (e) {
+        console.log(e);
+        switch (e.key) {
+          case "a":
+            g_spotLight.target.position.x -= 10;
+            g_spotLightHelper.update();
+            break;
+          case "d":
+            g_spotLight.target.position.x += 10;
+            g_spotLightHelper.update();
+            break;
+          case "w":
+            g_spotLight.target.position.z -= 10;
+            g_spotLightHelper.update();
+            break;
+          case "s":
+            g_spotLight.target.position.z += 10;
+            g_spotLightHelper.update();
+            break;
+        }
+      });
+    }
+
+    //定义控制
+    function setOrbitControl() {
+      //轨道控制 镜头的移动
+      g_controls = new THREE.OrbitControls(g_camera, g_renderer.domElement);
+    }
+
+    //定义场景中的网格物体
+    function setMesh() {
+      var objGeometry = new THREE.BoxGeometry(100, 100, 100);
+      var objMaterial = new THREE.MeshPhongMaterial({
+        color: 0x00ffff,
+        // color: 0x666666,
+        specular:0x009900,
+        shininess:40,
+      });
+
+      var mesh1 = new THREE.Mesh(objGeometry, objMaterial);      
+      mesh1.translateX(-150);
+      mesh1.updateMatrixWorld();//作为光源的target，当平移之后需要update
+
+      var mesh2 = new THREE.Mesh(objGeometry, objMaterial);      
+      mesh2.translateX(150);
+      mesh2.updateMatrixWorld(); //作为光源的target，当平移之后需要update
+     
+      //**********设置地板平面**************
+      var planeGeometry = new THREE.PlaneGeometry(1000, 1000);
+      var planeMaterial = new THREE.MeshPhongMaterial({
+        color: 0x999999,
+        specular:0x009900,
+        shininess:40,
+      }); //材质对象Material
+      var planeMesh = new THREE.Mesh(planeGeometry, planeMaterial);      
+      planeMesh.rotateX(-Math.PI / 2); //旋转网格模型
+      planeMesh.position.y = -50;
+
+      //-------------------------------
+      g_scene.add(mesh1);
+      g_scene.add(mesh2);
+      g_scene.add(planeMesh);
+
+      //-------------------------------
+      g_directionalLight.target = mesh2;
+
+      // 方式1：聚光灯光源指向网格模型mesh1
+      // g_spotLight.target = mesh1;
+
+      // 方式2：直接设置target属性  记得把目标对象添加到scene场景中
+      g_spotLight.target.position.set(mesh1.position.x, mesh1.position.y, mesh1.position.z);
+      g_scene.add(g_spotLight.target);
+
+      // 方式3：创建一个用来设置target的Object3D对象
+      // var targetObject = new THREE.Object3D();
+      // targetObject.translateX(-150);
+      // g_scene.add(targetObject);
+      // g_spotLight.target = targetObject;
+
+      g_spotLightHelper.update(); //spotLight变化了，spotLightHelper也需要更新
+      g_directLightHelper.update();
+    }
+
+  </script>
+</body>
+
+</html>

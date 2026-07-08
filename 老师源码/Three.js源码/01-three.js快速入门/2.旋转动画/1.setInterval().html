@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>setInterval()</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: auto;
+    }
+  </style>
+  <!--引入three.js三维引擎-->
+  <!-- <script src="..\three.js"></script> -->
+  <!-- <script src="http://yg-cup.test.upcdn.net/three.js-R125/build/three.js"></script> -->
+  <!-- "three": "http://yg-cup.test.upcdn.net/three.js-R172/build/three.module.js" -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.172.0/three.module.js"
+      }      
+    }    
+  </script>
+
+</head>
+<body>
+  <script type="module">
+    import * as THREE from "three";
+    //********************创建场景对象Scene***********************
+    let scene = new THREE.Scene();
+    
+    //******创建网格模型**********
+    let geometry = new THREE.BoxGeometry(50, 50, 100); //创建一个立方体几何对象Geometry
+    let material = new THREE.MeshLambertMaterial({
+      color: 0x0000ff
+    });
+    let mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+    // mesh.translateX(100);
+
+    //*****设置光源*********
+    //点光源
+    let point = new THREE.PointLight(0xffffff, 3);
+    point.position.set(400, 200, 300); //点光源位置
+    point.decay = 0;
+    scene.add(point); //点光源添加到场景中
+    //环境光
+    let ambient = new THREE.AmbientLight(0x444444);
+    scene.add(ambient);
+
+    //****************************设置相机****************************
+    let width = window.innerWidth; //窗口宽度
+    let height = window.innerHeight; //窗口高度
+    let k = width / height; //窗口宽高比
+    let s = 200; //三维场景显示范围控制系数，系数越大，显示的范围越大
+    //创建相机对象
+    // let camera = new THREE.OrthographicCamera(-s * k, s * k, s, -s, 1, 1000);
+    let camera = new THREE.PerspectiveCamera(60, k, 1, 1000);
+    camera.position.set(200, 300, 200); //设置相机位置
+    camera.lookAt(scene.position); //设置相机方向(指向的场景对象)
+    console.log(scene.position);
+    
+    //*************************创建渲染器对象**************************
+    let renderer = new THREE.WebGLRenderer();
+    renderer.setSize(width, height);//设置渲染区域尺寸
+    renderer.setClearColor(0xb9d3ff, 1); //设置背景颜色
+    document.body.appendChild(renderer.domElement); //body元素中插入canvas对象
+
+    //间隔20ms周期性调用函数fun,20ms也就是刷新频率是50FPS(1s/20ms)
+    // setInterval("myRender()", 20);  //旧版本用这个
+    setInterval(myRender, 20);
+    // myRender();
+    //************************************************
+    // 渲染函数
+    function myRender() {
+        renderer.render(scene,camera);//执行渲染操作
+        // mesh.translateX(1);
+        mesh.rotateY(0.01);//每次绕y轴旋转0.01弧度
+    }
+    
+
+  </script>
+
+</body>
+
+</html>

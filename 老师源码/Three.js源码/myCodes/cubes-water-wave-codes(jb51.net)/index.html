@@ -1,0 +1,172 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>HTML5 + Three.js 使用立方体组成的水面波动动画</title>
+<style>
+#container canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100vw;
+}
+</style>
+</head>
+<body>
+<script src="js/jquery-1.11.1.min.js"></script>
+<div id="container"></div>
+
+<script src='js/three.min.js'></script>
+<script src='js/dat.gui.js'></script>
+<script src='js/Stats.min.js'></script>
+<script>
+(function(main) {
+    main(this, document, THREE);
+})(function(window, document, THREE, undefined) {
+    var scene, camera, renderer,
+        fov, aspectRatio,
+        farPlane, nearPlane,
+        height, width,
+        mainLight, ambientLight,
+        cubes, props, stats, gui,
+        counter = 0,
+        toRad = Math.PI / 180;
+
+    function requestAnimationFrame() {
+        return window.requestAnimationFrame ||
+            window.webkitRequestAnimationFrame ||
+            window.mozRequestAnimationFrame ||
+            window.oRequestAnimationFrame ||
+            window.msRequestAnimationFrame ||
+            function(callback) {
+                window.setTimeout(callback, 1000 / 60);
+            };
+    }
+
+    function resize() {
+        height = window.innerHeight;
+        width = window.innerWidth;
+        renderer.setSize(width, height);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+    }
+
+    function createScene() {
+        height = window.innerHeight;
+        width = window.innerWidth;
+        aspectRatio = width / height;
+
+        fov = 50;
+        nearPlane = 0.1;
+        farPlane = 5000;
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x2196f3);
+        center = {
+            x: width / 2,
+            y: height / 2
+        };
+
+        camera = new THREE.PerspectiveCamera(
+            fov,
+            aspectRatio,
+            nearPlane,
+            farPlane
+        );
+        camera.position.set(0, 0, 100);
+
+        scene.add(camera);
+
+        renderer = new THREE.WebGLRenderer({
+            alpha: true,
+            antialias: true
+        });
+
+        renderer.setSize(width, height);
+
+        container = document.getElementById('container');
+        container.appendChild(renderer.domElement);
+    }
+
+    function createLights() {
+        mainLight = new THREE.HemisphereLight(0xffffff, 0x000000, 0.5);
+        scene.add(mainLight);
+
+        ambientLight = new THREE.AmbientLight(0xffff99, 0.25);
+        scene.add(ambientLight);
+    }
+
+    function createCubes() {
+        cubes = new THREE.Group();
+        var dim = 4,
+            rows = 40,
+            cols = 40,
+            spacing = 10;
+        for (var i = 0; i < rows; i++) {
+            for (var j = 0; j < cols; j++) {
+                var geom = new THREE.CubeGeometry(dim, dim, dim),
+                    mat = new THREE.MeshPhongMaterial({
+                        color: 0xffffff
+                    }),
+                    cube = new THREE.Mesh(geom, mat);
+                cube.loc = {
+                    r: i,
+                    c: j
+                };
+                cube.position.set(
+                    (i * spacing) - (spacing * rows) / 2,
+                    0, (j * spacing) - (spacing * cols) / 2
+                );
+                cubes.add(cube);
+            }
+        }
+        scene.add(cubes);
+        cubes.rotation.set(0, 90 * toRad, 0);
+        cubes.position.set(0, -200, -300);
+        camera.lookAt(cubes.position);
+    }
+
+    function moveCubes() {
+        counter++;
+        var cube, cubeArr = cubes.children;
+        for (var i = 0, len = cubeArr.length; i < len; i++) {
+            cube = cubeArr[i];
+            cube.position.y = props.amplitude * Math.sin((props.frequency * (counter + cube.loc.r + cube.loc.c)));
+        }
+    }
+
+    function createGUI() {
+        stats = new Stats();
+        document.body.appendChild(stats.domElement);
+        gui = new dat.GUI();
+        gui.add(props, 'frequency', 0, 1).step(0.05);
+        gui.add(props, 'amplitude', 1, 30);
+    }
+
+    function render() {
+        stats.begin();
+        moveCubes();
+        renderer.render(scene, camera);
+        window.requestAnimationFrame(render);
+        stats.end();
+    }
+
+    function init() {
+        props = {
+            frequency: 0.25,
+            amplitude: 5
+        }
+        createGUI();
+        createScene();
+        createLights();
+        createCubes();
+        render();
+    }
+    window.requestAnimationFrame = (requestAnimationFrame)();
+    window.onresize = resize;
+    window.onload = init;
+});
+</script>
+</body>
+</html>

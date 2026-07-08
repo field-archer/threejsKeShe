@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>窑变·数化 — 数字瓷器博物馆</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 3D入口按钮特殊样式 */
+    .nav-btn-3d { margin-left: 6px; }
+    .nav-btn-3d:hover { animation: btnPulse 1.5s ease-in-out infinite; }
+    @keyframes btnPulse {
+      0%,100% { box-shadow: 0 0 10px var(--gold-glow); }
+      50% { box-shadow: 0 0 24px var(--gold-glow), 0 0 40px rgba(196,146,106,0.2); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 导航 ==================== -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">窑</span>
+        <span>窑变·数化</span>
+      </a>
+      <nav>
+        <ul class="nav-list">
+          <li><a href="index.html">首页</a></li>
+          <li><a href="collection.html">展品浏览</a></li>
+          <li><a href="exhibition.html">3D虚拟展厅</a></li>
+          <li><a href="javascript:void(0)" class="nav-login" id="btnLogin">登录</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== Hero英雄区 ==================== -->
+  <section class="hero">
+    <div class="hero-bg"><img src="../images/Hero.png" alt="汝窑天青釉" style="width:100%;height:100%;object-fit:cover;opacity:0.5;"></div>
+    <div class="hero-content">
+      <h1>窑 变 · 数 化</h1>
+      <p class="hero-sub">以数字之光 · 重现千年瓷韵</p>
+      <a href="collection.html" class="hero-btn">进入展品长廊</a>
+    </div>
+  </section>
+
+  <!-- ==================== 三大名瓷 ==================== -->
+  <section class="section">
+    <div class="section-header">
+      <h2>三 大 名 瓷</h2>
+      <p class="sub">青花 · 汝窑 · 粉彩 — 中国瓷器美学的三座高峰</p>
+      <div class="kiln-divider"></div>
+    </div>
+
+    <div class="trio-grid">
+
+      <!-- 青花瓷 -->
+      <article class="porcelain-card card-qinghua">
+        <div class="card-img">
+          <img src="../images/青花瓷.png" alt="元青花 — 以氧化钴为原料，发色浓艳，层次丰富" style="width:100%;height:100%;object-fit:cover;">
+          <div class="img-overlay"></div>
+        </div>
+        <div class="card-body">
+          <h3>青 花 瓷</h3>
+          <p>青花瓷以氧化钴为呈色剂，在素坯上勾勒纹饰后罩透明釉，经高温一次烧成，发色浓艳而层次万千。始于唐宋，成熟于元，明清达至鼎盛，是中国瓷器最具代表性的品种，也是世界认识东方美学的第一张名片。</p>
+        </div>
+      </article>
+
+      <!-- 汝窑 -->
+      <article class="porcelain-card card-ruyao">
+        <div class="card-img">
+          <img src="../images/汝窑.png" alt="汝窑天青釉碗 — 五大名窑之首，雨过天青云破处的天青釉色" style="width:100%;height:100%;object-fit:cover;">
+          <div class="img-overlay"></div>
+        </div>
+        <div class="card-body">
+          <h3>汝 窑</h3>
+          <p>汝窑居宋代五大名窑之首，以天青釉色闻名于世，釉面有细密开片如冰裂。汝瓷呈现"梨皮、蟹爪、芝麻花"之独特肌理，宋人誉其釉色为"雨过天青云破处"。汝窑之美在于极简与内敛，是中国文人审美的最高表达。</p>
+        </div>
+      </article>
+
+      <!-- 粉彩瓷 -->
+      <article class="porcelain-card card-fencai">
+        <div class="card-img">
+          <img src="../images/粉彩瓷.png" alt="清雍正粉彩蝠桃纹橄榄瓶 — 玻璃白渲染工艺，色彩粉润柔和" style="width:100%;height:100%;object-fit:cover;">
+          <div class="img-overlay"></div>
+        </div>
+        <div class="card-body">
+          <h3>粉 彩 瓷</h3>
+          <p>粉彩瓷于康熙晚期在五彩基础上创新发展而来。其核心工艺是在彩绘时加入"玻璃白"，使色彩呈现粉润柔和、深浅自然的独特效果。雍正时期粉彩工艺臻于化境，"雍正粉彩、冠绝古今"。，展现粉彩瓷的柔美神采。</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ==================== 景德镇专题 ==================== -->
+  <section class="section">
+    <div class="section-header">
+      <h2>世 界 瓷 都</h2>
+      <p class="sub">景德镇 — 两千年窑火不熄</p>
+      <div class="kiln-divider"></div>
+    </div>
+
+    <div class="jdz-section">
+      <div class="jdz-inner">
+        <div class="jdz-img">
+          <img src="../images/景德镇.png" alt="景德镇古窑 — 千年制瓷圣地，窑火延续两千年" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+        <div class="jdz-text">
+          <h3>景 德 镇</h3>
+          <p>景德镇制瓷历史长达两千余年，自汉代开始烧制陶瓷，至元代成为中国制瓷中心。明清两代，朝廷在此设立御窑厂，汇聚天下能工巧匠，其瓷器远销亚非欧，深刻影响了世界陶瓷发展进程。</p>
+          <p>景德镇瓷以"白如玉、明如镜、薄如纸、声如磬"四大特质著称于世。今天的景德镇仍是全球陶瓷艺术重镇，千年窑火从未熄灭。</p>
+          <p class="quote">"景德镇瓷器，代表了手工制瓷技艺的巅峰。"</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 发展历程时间轴 ==================== -->
+  <section class="section">
+    <div class="section-header">
+      <h2>发 展 历 程</h2>
+      <p class="sub">从原始青瓷到彩瓷盛世，跨越三千年的工艺传承</p>
+      <div class="kiln-divider"></div>
+    </div>
+
+    <div class="timeline-h">
+
+      <!-- 商周 -->
+      <div class="timeline-card tl-0">
+        <div class="tl-img"><img src="../images/原始青瓷尊.png" alt="商周原始青瓷 — 瓷器文明的曙光" style="width:100%;height:100%;object-fit:cover;"></div>
+        <div class="tl-body">
+          <h4>原始青瓷</h4>
+          <div class="tl-date">商周 · 约3000年前</div>
+          <p>瓷器文明的曙光。以高岭土为胎、石灰釉为衣，在1200°C窑火中诞生了最早的瓷器雏形，是中华民族对世界文明的伟大贡献。</p>
+        </div>
+      </div>
+
+      <!-- 东汉 -->
+      <div class="timeline-card tl-1">
+        <div class="tl-img"><img src="../images/东汉成熟青瓷.png" alt="东汉成熟青瓷 — 中国瓷器时代到来" style="width:100%;height:100%;object-fit:cover;"></div>
+        <div class="tl-body">
+          <h4>成熟青瓷</h4>
+          <div class="tl-date">东汉 · 约1800年前</div>
+          <p>浙江上虞成功烧制出真正意义上的青瓷器，瓷器从此取代漆器和青铜器成为主要日用器皿，中国瓷器时代正式拉开帷幕。</p>
+        </div>
+      </div>
+
+      <!-- 唐代 -->
+      <div class="timeline-card tl-2">
+        <div class="tl-img"><img src="../images/唐三彩.png" alt="唐代南青北白 — 越窑与邢窑交相辉映" style="width:100%;height:100%;object-fit:cover;"></div>
+        <div class="tl-body">
+          <h4>南青北白</h4>
+          <div class="tl-date">唐代 · 618-907年</div>
+          <p>南方越窑青瓷莹润如玉，北方邢窑白瓷类银似雪，"南青北白"格局形成。唐三彩虽为陶器，却为后世彩瓷开启了先声。</p>
+        </div>
+      </div>
+
+      <!-- 宋代 -->
+      <div class="timeline-card tl-3">
+        <div class="tl-img"><img src="../images/宋代.png" alt="宋代名窑林立 — 汝官哥钧定五大名窑" style="width:100%;height:100%;object-fit:cover;"></div>
+        <div class="tl-body">
+          <h4>名窑林立</h4>
+          <div class="tl-date">宋代 · 960-1279年</div>
+          <p>汝、官、哥、钧、定五大名窑争奇斗艳，宋瓷以简约典雅的造型和温润如玉的釉色，被公认为中国瓷器的美学巅峰。</p>
+        </div>
+      </div>
+
+      <!-- 元代 -->
+      <div class="timeline-card tl-4">
+        <div class="tl-img"><img src="../images/元代青花瓷.png" alt="元代青花崛起 — 景德镇成为全国制瓷中心" style="width:100%;height:100%;object-fit:cover;"></div>
+        <div class="tl-body">
+          <h4>青花崛起</h4>
+          <div class="tl-date">元代 · 1271-1368年</div>
+          <p>景德镇窑以苏麻离青料成功烧制青花瓷，开启中国瓷器装饰新纪元。釉里红、卵白釉等新品种也相继问世，奠定彩瓷基础。</p>
+        </div>
+      </div>
+
+      <!-- 明清 -->
+      <div class="timeline-card tl-5">
+        <div class="tl-img"><img src="../images/明清彩瓷.png" alt="明清彩瓷盛世 — 斗彩粉彩珐琅彩百花齐放" style="width:100%;height:100%;object-fit:cover;"></div>
+        <div class="tl-body">
+          <h4>彩瓷盛世</h4>
+          <div class="tl-date">明清 · 1368-1911年</div>
+          <p>斗彩、五彩、粉彩、珐琅彩百花齐放，景德镇成为世界制瓷中心。中国瓷器跨越海洋，深刻影响了全球陶瓷文明的发展进程。</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 页脚 ==================== -->
+  <footer class="footer">
+    <img src="../images/me.jpg" alt="常文强" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin-bottom:12px;box-shadow:0 0 16px var(--gold-glow);">
+    <p>窑变·数化 数字瓷器博物馆 &copy; 2026</p>
+    <p>传统文化与现代科技融合 · 设计与制作：<span class="name">常文强</span></p>
+  </footer>
+
+  <!-- ==================== 登录/注册弹窗 ==================== -->
+  <div class="modal-overlay" id="modalLogin">
+    <div class="modal-auth">
+      <button class="close-btn" id="modalCloseLogin">&times;</button>
+      <h3>用户中心</h3>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login">登 录</button>
+        <button class="modal-tab" data-tab="register">注 册</button>
+      </div>
+      <form id="loginForm" onsubmit="return handleLogin(event)">
+        <div class="form-group"><label>用户名</label><input type="text" placeholder="请输入用户名" required></div>
+        <div class="form-group"><label>密码</label><input type="password" placeholder="请输入密码" required></div>
+        <div class="form-group"><label>验证码</label>
+          <div class="captcha-row">
+            <input type="text" id="loginCaptcha" placeholder="请输入验证码" required>
+            <canvas class="captcha-canvas" id="captchaCanvas"></canvas>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">登 录</button>
+      </form>
+      <form id="registerForm" style="display:none;" onsubmit="return handleRegister(event)">
+        <div class="form-group"><label>用户名</label><input type="text" placeholder="请输入用户名" required></div>
+        <div class="form-group"><label>邮箱</label><input type="email" placeholder="请输入邮箱" required></div>
+        <div class="form-group"><label>密码</label><input type="password" placeholder="6-16位密码" required></div>
+        <div class="form-group"><label>验证码</label>
+          <div class="captcha-row">
+            <input type="text" id="regCaptcha" placeholder="请输入验证码" required>
+            <canvas class="captcha-canvas" id="regCaptchaCanvas"></canvas>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">注 册</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 灯箱 ==================== -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
+    <span class="lightbox-close">&times;</span>
+    <img src="" alt="" id="lightboxImg">
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/particles.js"></script>
+  <script>
+  // ============ 灯箱：点击图片放大 ============
+  document.querySelectorAll('.card-img img, .ex-img img, .jdz-img img, .tl-img img').forEach(img => {
+    img.addEventListener('click', e => {
+      e.stopPropagation();
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightboxImg');
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('show');
+    });
+  });
+
+  // ============ 加载动画 ============
+  // ============ 登录弹窗 ============
+  const modalLogin = document.getElementById('modalLogin');
+  document.getElementById('btnLogin').addEventListener('click', () => {
+    modalLogin.classList.add('show'); drawCaptcha(); });
+  document.getElementById('modalCloseLogin').addEventListener('click', () =>
+    modalLogin.classList.remove('show'));
+  modalLogin.addEventListener('click', e => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('show'); });
+
+  // 登录/注册切换
+  document.querySelectorAll('.modal-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      const isLogin = this.dataset.tab === 'login';
+      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
+      drawCaptcha();
+    });
+  });
+
+  // 验证码
+  function drawCaptchaOn(id) {
+    const c = document.getElementById(id); if (!c) return '';
+    const ctx = c.getContext('2d'); c.width = 85; c.height = 38;
+    ctx.fillStyle = '#1a1714'; ctx.fillRect(0, 0, 85, 38);
+    const chars = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; let code = '';
+    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random()*chars.length)];
+    c.dataset.code = code;
+    ctx.font = 'bold 18px "Microsoft YaHei"';
+    for (let i = 0; i < 4; i++) {
+      ctx.save(); ctx.translate(14+i*19, 16+Math.random()*10);
+      ctx.rotate((Math.random()-0.5)*0.35);
+      ctx.fillStyle = `hsl(${200+Math.random()*40},45%,40%)`;
+      ctx.fillText(code[i], 0, 0); ctx.restore();
+    }
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.moveTo(Math.random()*85,Math.random()*38);
+      ctx.lineTo(Math.random()*85,Math.random()*38);
+      ctx.strokeStyle = `rgba(138,172,184,${0.1+Math.random()*0.15})`; ctx.stroke();
+    }
+    return code;
+  }
+  function drawCaptcha() {
+    const code = drawCaptchaOn('captchaCanvas');
+    drawCaptchaOn('regCaptchaCanvas');
+    const rc = document.getElementById('regCaptchaCanvas');
+    if (rc) rc.dataset.code = code;
+  }
+  document.getElementById('captchaCanvas').addEventListener('click', drawCaptcha);
+  document.getElementById('regCaptchaCanvas').addEventListener('click', drawCaptcha);
+
+  function handleLogin(e) { e.preventDefault();
+    const inp = document.getElementById('loginCaptcha').value.trim().toUpperCase();
+    const real = document.getElementById('captchaCanvas').dataset.code;
+    if (!inp) { alert('请输入验证码'); return false; }
+    if (inp !== real) { alert('验证码错误'); drawCaptcha(); return false; }
+    alert('登录成功！欢迎来到窑变·数化。'); modalLogin.classList.remove('show'); return false; }
+
+  function handleRegister(e) { e.preventDefault();
+    const inp = document.getElementById('regCaptcha').value.trim().toUpperCase();
+    const real = document.getElementById('regCaptchaCanvas').dataset.code;
+    if (!inp) { alert('请输入验证码'); return false; }
+    if (inp !== real) { alert('验证码错误'); drawCaptcha(); return false; }
+    alert('注册成功！欢迎加入。'); modalLogin.classList.remove('show'); return false; }
+  </script>
+</body>
+</html>
