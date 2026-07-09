@@ -13,7 +13,6 @@
 | 类别 | 工具 | 加载方式 |
 |------|------|----------|
 | 3D 引擎 | Three.js r0.172.0 | importmap → CDN |
-| 动画 | GSAP 3.12 | importmap → CDN |
 | 调参 | lil-gui 0.20 | importmap → CDN |
 | 后处理 | UnrealBloomPass | Three.js 自带 addon |
 
@@ -24,8 +23,7 @@
   "imports": {
     "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.172.0/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/",
-    "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js",
-    "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.20.2/dist/lil-gui.esm.min.js"
+"lil-gui": "https://esm.sh/lil-gui@0.19.2"
   }
 }
 ```
@@ -76,7 +74,7 @@ function loop() {
 }
 
 function update() {
-  // 每帧更新逻辑（用GSAP时可简化此函数）
+  // 每帧更新逻辑
 }
 
 function render() {
@@ -106,7 +104,6 @@ function init() {
 | loop/update/render | 标准游戏循环，update 算逻辑、render 画画面 |
 | 中文注释 | `//***************程序主逻辑********************` 星号框风格 |
 | 无 GUI 工具 | 老师不用 dat.gui/lil-gui（但我们要加） |
-| 无 GUI 工具 | 老师不用 dat.gui/lil-gui（但我们要加） |
 
 ### v4 项目与老师框架的差异（保留 v4 风格的部分）
 
@@ -114,7 +111,7 @@ function init() {
 |------|-----------|:---:|
 | 文件组织 | 多文件（common.js + particles.js + 内联脚本） | ✅ 保留 |
 | 全局变量 | 无 `g_` 前缀（如 `scene`、`camera`、`renderer`） | ✅ 保留 |
-| 动画循环 | 直接用 `requestAnimationFrame` | → 改用 GSAP |
+| 动画循环 | 直接用 `requestAnimationFrame` | ✅ 保留（行走系统无需GSAP） |
 | 调参 | 无 GUI，靠改代码 | → 加 lil-gui |
 | 后处理 | 无 | → 加 UnrealBloomPass |
 
@@ -172,10 +169,8 @@ function init() {
 
 使用以下三个工具增强展厅：
 
-### GSAP — 动画编排
-- 替代手写 `requestAnimationFrame` 插值逻辑
-- 用途：相机飞行动画、展品悬浮旋转、UI淡入淡出、时间线编排
-- 链式写法：`gsap.timeline().to(...).to(...)`
+### 动画工具选用说明
+- **GSAP**：之前在飞行模式下用于相机平滑飞行动画。改为地面行走系统后不再需要，已移除。如后续需要 UI 动画或展品动效，可重新引入。
 
 ### lil-gui — 开发期调参
 - 实时调节材质参数（粗糙度、清漆度、透射率等）

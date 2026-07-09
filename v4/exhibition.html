@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>3D虚拟展厅 — 窑变·数化</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <style>
     body{overflow:hidden;background:#111;}
@@ -22,6 +23,7 @@
     .detail-panel.show{opacity:1;}
     .detail-panel h4{color:#fff;font-family:var(--font-song);font-size:0.9rem;letter-spacing:3px;}
     .detail-panel p{color:rgba(255,255,255,0.4);font-size:0.7rem;margin-top:3px;}
+    .f-hint{color:rgba(196,146,106,0.45)!important;font-size:0.62rem!important;letter-spacing:2px;margin-top:4px!important;}
     .toolbar{position:absolute;bottom:28px;right:150px;z-index:10;display:flex;flex-direction:column;gap:7px;}
     .toolbar button{padding:7px 16px;border-radius:16px;cursor:pointer;border:1px solid rgba(255,255,255,0.18);background:rgba(18,18,18,0.8);color:#fff;font-family:var(--font-song);font-size:0.72rem;letter-spacing:2px;transition:.3s;}
     .toolbar button:hover{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.35);}
@@ -38,6 +40,31 @@
     .exhibit-sidebar .side-num{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,0.18);
       display:flex;align-items:center;justify-content:center;font-size:0.62rem;flex-shrink:0;font-family:var(--font-song);}
     .exhibit-sidebar .side-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+    /* ==================== 展品详情面板 ==================== */
+    .info-panel{position:absolute;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+      background:rgba(8,8,8,0.88);backdrop-filter:blur(12px);
+      opacity:0;pointer-events:none;transition:opacity .4s;}
+    .info-panel.show{opacity:1;pointer-events:auto;}
+    .info-panel-card{position:relative;display:flex;gap:28px;
+      max-width:780px;max-height:82vh;overflow-y:auto;
+      background:rgba(22,22,22,0.96);border:1px solid rgba(196,146,106,0.18);
+      border-radius:16px;padding:30px 32px;margin:0 20px;}
+    .info-panel-close{position:absolute;top:14px;right:18px;
+      background:none;border:none;color:rgba(255,255,255,0.35);font-size:1.15rem;
+      cursor:pointer;transition:.3s;font-family:var(--font-song);}
+    .info-panel-close:hover{color:var(--gold);}
+    .info-panel-left{flex:0 0 240px;display:flex;flex-direction:column;gap:12px;}
+    .info-panel-left img{width:100%;border-radius:10px;border:1px solid rgba(255,255,255,0.08);}
+    .info-panel-left .img-label{color:rgba(255,255,255,0.28);font-size:0.62rem;text-align:center;letter-spacing:2px;}
+    .info-panel-right{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;}
+    .info-panel-right h3{color:var(--gold);font-family:var(--font-song);font-size:1.05rem;letter-spacing:4px;}
+    .info-panel-right .dynasty-tag{display:inline-block;padding:2px 10px;border:1px solid rgba(196,146,106,0.3);border-radius:10px;
+      color:rgba(196,146,106,0.7);font-size:0.68rem;letter-spacing:2px;align-self:flex-start;}
+    .info-panel-right .desc-text{color:rgba(255,255,255,0.58);font-family:var(--font-song);font-size:0.8rem;line-height:2;
+      padding-top:4px;border-top:1px solid rgba(255,255,255,0.06);}
+    .info-panel-hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+      color:rgba(255,255,255,0.15);font-size:0.62rem;letter-spacing:2px;pointer-events:none;}
 
   </style>
 </head>
@@ -61,463 +88,36 @@
         <button class="btn-enter" id="btnEnter">进 入 展 厅</button>
       </div>
     </div>
-    <div class="detail-panel" id="detailPanel"><h4 id="dpName">—</h4><p id="dpInfo"></p></div>
+    <div class="detail-panel" id="detailPanel"><h4 id="dpName">—</h4><p id="dpInfo"></p><p class="f-hint" id="fHint">按 F 查看详情</p></div>
     <div class="toast" id="toast"></div>
     <p class="nav-hint">拖拽旋转 · 滚轮缩放</p>
-    <div class="toolbar" id="toolbar">
-      <button id="btnSolo" style="display:none;">单独浏览</button>
-      <button id="btnOverview">全景俯瞰</button>
-    </div>
     <div class="exhibit-sidebar" id="exhibitSidebar"></div>
+    <!-- 展品详情面板（按F键打开） -->
+    <div class="info-panel" id="infoPanel">
+      <div class="info-panel-card">
+        <button class="info-panel-close" id="infoPanelClose">✕</button>
+        <div class="info-panel-left" id="infoPanelImages"></div>
+        <div class="info-panel-right" id="infoPanelText"></div>
+      </div>
+      <p class="info-panel-hint">按 F 或 Esc 关闭</p>
+    </div>
   </div>
 
   <script src="js/common.js"></script>
   <script src="js/particles.js"></script>
   <script type="importmap">
-  {"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.172.0/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
+  {
+    "imports": {
+      "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.172.0/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/",
+"lil-gui": "https://esm.sh/lil-gui@0.19.2"
+    }
+  }
   </script>
 
   <script type="module">
-  import * as THREE from "three";
-  import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-  import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-  import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
-
-  const wrap = document.getElementById('canvasWrap');
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x111111);
-  // ============ 加载HDR环境贴图（瓷器釉面反射） ============
-  new RGBELoader().load('../models/monochrome_studio_03_8k.hdr', tex => {
-    tex.mapping = THREE.EquirectangularReflectionMapping;
-    scene.environment = tex;
-    // 背景保持暗色，环境贴图只参与反射不显示
-    scene.background = new THREE.Color(0x111111);
-  });
-
-  const camera = new THREE.PerspectiveCamera(50, wrap.clientWidth/wrap.clientHeight, 0.1, 60);
-  camera.position.set(0, 16, 0.5);
-  camera.lookAt(0, 1.5, 0);
-
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  wrap.appendChild(renderer.domElement);
-
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 1.5, 0);
-  controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.minDistance = 1.5; controls.maxDistance = 28;
-  controls.maxPolarAngle = Math.PI * 0.48;
-  controls.update();
-
-  // ==================== 材质 ====================
-  const WHITE_WALL  = new THREE.MeshStandardMaterial({ color:0xfafaf5, roughness:0.88, metalness:0.01 });
-  const DARK_FLOOR  = new THREE.MeshStandardMaterial({ color:0x333230, roughness:0.65, metalness:0.03 });
-  const WHITE_CEIL  = new THREE.MeshStandardMaterial({ color:0xf5f5f0, roughness:0.92, metalness:0.01 });
-  const BLACK_FRAME = new THREE.MeshStandardMaterial({ color:0x1a1a1a, roughness:0.35, metalness:0.08 });
-  const PEDESTAL_MAT= new THREE.MeshStandardMaterial({ color:0xf5f3ee, roughness:0.85, metalness:0.01 });
-
-  // ==================== 房间 20×15×4.5m ====================
-  const RW=20, RD=15, RH=4.5;
-
-  // 地面 + 地砖线
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), DARK_FLOOR);
-  floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
-  // 地砖网格
-  for (let gx=-RW/2; gx<=RW/2; gx+=1) {
-    const line = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.001, RD),
-      new THREE.MeshBasicMaterial({ color:0x3d3c3a, transparent:true, opacity:0.3, depthWrite:false }));
-    line.position.set(gx, 0.002, 0); scene.add(line);
-  }
-  for (let gz=-RD/2; gz<=RD/2; gz+=1) {
-    const line = new THREE.Mesh(new THREE.BoxGeometry(RW, 0.001, 0.012),
-      new THREE.MeshBasicMaterial({ color:0x3d3c3a, transparent:true, opacity:0.3, depthWrite:false }));
-    line.position.set(0, 0.002, gz); scene.add(line);
-  }
-
-  // 天花板 — 纯玻璃顶
-  const ceilGlass = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD),
-    new THREE.MeshPhysicalMaterial({ color:0xe0e8f0, roughness:0, metalness:0.05, transparent:true, opacity:0.13, depthWrite:false, side:THREE.DoubleSide }));
-  ceilGlass.rotation.x=Math.PI/2; ceilGlass.position.y=RH; scene.add(ceilGlass);
-
-  // ---- 外围护墙（封闭空间，实体白色） ----
-  const outerWallMat = new THREE.MeshStandardMaterial({ color:0xece8e0, roughness:0.7, metalness:0.02 });
-  const outerWallH = 2.8, outerWallT = 0.08;
-  [ [0, -RD/2, RW+0.5, outerWallT], [0, RD/2, RW+0.5, outerWallT],
-    [-RW/2, 0, outerWallT, RD+0.5], [RW/2, 0, outerWallT, RD+0.5] ].forEach(([x,z,w,d]) => {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(w, outerWallH, d), outerWallMat);
-    wall.position.set(x, outerWallH/2, z); wall.receiveShadow=true;
-    wall.userData.isOuterWall = true;
-    scene.add(wall);
-  });
-
-  // ==================== 8面展墙（含1m间距） ====================
-  const wallW=2.2, wallH=3.8, wallD=0.12;
-  // 长边20m各3面：中心x=-6.5, 0, 6.5（间距6.5m=墙宽2.2+空隙4.3=间距6.5，接近1m空隙×3的节奏）
-  // 短边15m各1面：中心z=0
-  const wallDefs = [
-    // 北面 (z=-7.4)
-    { x:-6.5, z:-7.44, ry:0 }, { x:0, z:-7.44, ry:0 }, { x:6.5, z:-7.44, ry:0 },
-    // 南面 (z=7.4)
-    { x:-6.5, z: 7.44, ry:0 }, { x:0, z: 7.44, ry:0 }, { x:6.5, z: 7.44, ry:0 },
-    // 西面 (x=-9.9)
-    { x:-9.94, z:0, ry:Math.PI/2 },
-    // 东面 (x=9.9)
-    { x: 9.94, z:0, ry:Math.PI/2 },
-  ];
-
-  wallDefs.forEach(w => {
-    const g = new THREE.Group();
-    g.position.set(w.x, 0, w.z);
-    g.rotation.y = w.ry;
-    // 墙体
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(wallW, wallH, wallD), WHITE_WALL);
-    wall.position.y = wallH/2; wall.castShadow=true; wall.receiveShadow=true;
-    wall.userData.isExhibitWall = true;
-    g.add(wall);
-    // 黑色画框
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(wallW+0.08, wallH+0.08, wallD*0.35), BLACK_FRAME);
-    frame.position.y = wallH/2; frame.position.z = wallD*0.35;
-    g.add(frame);
-    scene.add(g);
-  });
-
-  // ==================== 4根圆柱 ====================
-  [[-3.8,-3.2],[3.8,-3.2],[-3.8,3.2],[3.8,3.2]].forEach(([px,pz])=>{
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.38, RH, 48), WHITE_WALL);
-    col.position.set(px, RH/2, pz); col.castShadow=true; col.receiveShadow=true;
-    scene.add(col);
-  });
-
-  // ==================== 天花板轨道射灯 ====================
-  wallDefs.forEach(w => {
-    const track = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.5, 8),
-      new THREE.MeshStandardMaterial({ color:0x1a1a1a, roughness:0.25, metalness:0.7 }));
-    track.rotation.z = Math.PI/2;
-    track.position.set(w.x, RH-0.12, w.z);
-    scene.add(track);
-  });
-
-  // ==================== 灯光 ====================
-  const ambient = new THREE.AmbientLight(0x3d3b38, 0.35); scene.add(ambient);
-  const fillLight = new THREE.PointLight(0xffeedd, 18, 16, 1.5);
-  fillLight.position.set(0, RH-0.3, 0); scene.add(fillLight);
-
-  // 每面展墙射灯（3000K, 30°光束角 → 照在展品上，非墙面）
-  wallDefs.forEach(w => {
-    const isSide = w.ry > 0.1;
-    // 射灯在天花板位置（展墙正上方偏前）
-    const lx = isSide ? (w.x + (w.x>0 ? -0.6 : 0.6)) : w.x;
-    const lz = isSide ? w.z : (w.z + (w.z>0 ? -0.6 : 0.6));
-    // 灯光目标 = 展品位置（墙前1m处，高度1.2m）
-    const tx = isSide ? (w.x + (w.x>0 ? -1.5 : 1.5)) : w.x;
-    const tz = isSide ? w.z : (w.z + (w.z>0 ? -1.5 : 1.5));
-
-    const spot = new THREE.SpotLight(0xfff8f0, 80, 8, Math.PI/10, 0.3, 0.5);
-    spot.position.set(lx, RH-0.2, lz);
-    spot.target.position.set(tx, 1.2, tz);
-    spot.castShadow = true;
-    spot.shadow.mapSize.set(1024, 1024);
-    spot.shadow.bias = -0.0003;
-    scene.add(spot); scene.add(spot.target);
-  });
-
-  // 中央两件展品独立射灯
-  [[3.5,0],[-3.5,0]].forEach(([px,pz]) => {
-    const spot = new THREE.SpotLight(0xfff8f0, 70, 7, Math.PI/10, 0.3, 0.5);
-    spot.position.set(px, RH-0.2, pz);
-    spot.target.position.set(px, 1.1, pz);
-    spot.castShadow = true;
-    spot.shadow.mapSize.set(1024, 1024);
-    spot.shadow.bias = -0.0003;
-    scene.add(spot); scene.add(spot.target);
-  });
-
-  // ==================== 地面箭头（顺时针） ====================
-  for (let i=0; i<28; i++) {
-    const a = (i/28)*Math.PI*2;
-    const r = 6.8;
-    const ax = Math.cos(a)*r, az = Math.sin(a)*r;
-    const shape = new THREE.Shape();
-    shape.moveTo(0,0.18); shape.lineTo(-0.12,-0.08); shape.lineTo(0,0); shape.lineTo(0.12,-0.08);
-    const arrow = new THREE.Mesh(
-      new THREE.ExtrudeGeometry(shape, {depth:0.008, bevelEnabled:false}),
-      new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.14, depthWrite:false })
-    );
-    arrow.rotation.x = -Math.PI/2; arrow.position.set(ax, 0.003, az);
-    arrow.rotation.z = a + Math.PI/2;
-    scene.add(arrow);
-  }
-
-  // ==================== 入口/出口标记 ====================
-  [{x:-9,z:-7},{x:9,z:7}].forEach(p => {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.25, 0.4, 48),
-      new THREE.MeshBasicMaterial({ color:0xffffff, side:THREE.DoubleSide, transparent:true, opacity:0.4, depthWrite:false }));
-    ring.rotation.x = -Math.PI/2; ring.position.set(p.x, 0.004, p.z); scene.add(ring);
-  });
-
-  // ==================== 展品加载 ====================
-  const MODEL = '../models/';
-  const exhibitData = [
-    { name:'元青花鬼谷子下山图罐',     dynasty:'元代', model:'元青花鬼谷子下山图罐.glb',       wall:0 },
-    { name:'明宣德青花云龙纹扁瓶',     dynasty:'明宣德', model:'明宣德青花海水云龙纹扁瓶.glb',   wall:1 },
-    { name:'汝窑天青釉碗',             dynasty:'北宋',   model:'汝窑天青碗 3d模型.glb',           wall:2 },
-    { name:'汝窑天青釉弦纹樽',         dynasty:'北宋',   model:'汝窑天青釉弦纹樽 3d模型.glb',     wall:3 },
-    { name:'清雍正粉彩蝠桃纹橄榄瓶',   dynasty:'清雍正', model:'粉彩蝠桃纹橄榄瓶 3d模型.glb',     wall:4 },
-    { name:'清康熙五彩花鸟纹碗',       dynasty:'清康熙', model:'清代五彩碗3d模型.glb',            wall:5 },
-    { name:'北宋定窑白釉刻花梅瓶',     dynasty:'北宋',   model:'北宋定窑梅瓶 3d模型.glb',         wall:6 },
-    { name:'南宋官窑青釉贯耳瓶',       dynasty:'南宋',   model:'南宋官窑青釉贯耳瓶3d模型.glb',    wall:7 },
-    { name:'明永乐青花缠枝莲纹执壶',   dynasty:'明永乐', model:'明永乐青花缠枝莲纹执壶.glb',       wall:-1, ped:[ 3.5, 0] },
-    { name:'定窑白釉印花盘',           dynasty:'北宋',   model:'定窑碗 3d 模型.glb',              wall:-1, ped:[-3.5, 0] },
-  ];
-
-  const allExhibits = [];
-  const loader = new GLTFLoader();
-  let loaded=0;
-
-  // 玻璃展柜材质 — 黑金着色玻璃
-  const GLASS_CASE = new THREE.MeshPhysicalMaterial({ color:0x2a2218, roughness:0.08, metalness:0.35, transparent:true, opacity:0.28, envMapIntensity:1.0, depthWrite:false });
-
-  exhibitData.forEach((ed,i) => {
-    const g = new THREE.Group();
-    let pos, wallOffset;
-
-    if (ed.wall >= 0) {
-      const w = wallDefs[ed.wall];
-      const isSide = w.ry > 0.1;
-      // 展品从墙面向内偏移1.2m
-      let ox=w.x, oz=w.z;
-      if (isSide) {
-        ox += (w.x>0 ? -1.2 : 1.2);  // 东西墙x方向偏移
-      } else {
-        oz += (w.z>0 ? -1.2 : 1.2);  // 南北墙z方向偏移
-      }
-      pos = { x:ox, y:0.85, z:oz };
-      g.position.set(ox, 0, oz);
-      if (isSide) g.rotation.y = Math.PI/2;
-
-      // ---- 正方形底座 ----
-      const pedW=0.55, pedH=0.85, pedD=0.55;
-      const ped = new THREE.Mesh(new THREE.BoxGeometry(pedW, pedH, pedD), PEDESTAL_MAT);
-      ped.position.y=pedH/2; ped.castShadow=true; ped.receiveShadow=true;
-      ped.userData.isPedestal = true; g.add(ped);
-
-      // ---- 玻璃展柜（底座上方） ----
-      const caseW=0.52, caseH=0.7, caseD=0.52;
-      const glassCase = new THREE.Mesh(new THREE.BoxGeometry(caseW, caseH, caseD), GLASS_CASE);
-      glassCase.position.y=pedH + caseH/2;
-      glassCase.userData.isGlassCase = true; g.add(glassCase);
-      // 玻璃边框（极细金属线）
-      const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(caseW, caseH, caseD));
-      const edgeLine = new THREE.LineSegments(edgeGeo,
-        new THREE.LineBasicMaterial({ color:0xddddd8, transparent:true, opacity:0.35, depthTest:true }));
-      edgeLine.position.copy(glassCase.position);
-      edgeLine.userData.isGlassCase = true; g.add(edgeLine);
-
-    } else {
-      const [px,pz] = ed.ped;
-      pos = { x:px, y:0.95, z:pz };
-      g.position.set(px, 0, pz);
-      const pedW=0.58, pedH=1.0;
-      const ped = new THREE.Mesh(new THREE.BoxGeometry(pedW, pedH, pedW), PEDESTAL_MAT);
-      ped.position.y=pedH/2; ped.castShadow=true; ped.receiveShadow=true;
-      ped.userData.isPedestal = true; g.add(ped);
-      const caseW=0.54, caseH=0.75;
-      const glassCase = new THREE.Mesh(new THREE.BoxGeometry(caseW, caseH, caseW), GLASS_CASE);
-      glassCase.position.y=pedH + caseH/2;
-      glassCase.userData.isGlassCase = true; g.add(glassCase);
-    }
-
-    scene.add(g);
-    const wp = new THREE.Vector3(pos.x, pos.y, pos.z);
-
-    loader.load(MODEL+ed.model, gltf => {
-      const m = gltf.scene;
-      const box = new THREE.Box3().setFromObject(m);
-      const s = Math.max(box.max.x-box.min.x, box.max.y-box.min.y, box.max.z-box.min.z);
-      if (s>0){ const sc=0.5/s; m.scale.set(sc,sc,sc); }
-      // 模型底部精确放在台座顶部，XZ居中
-      const pedH = ed.wall>=0 ? 0.85 : 1.0;
-      const ms = m.scale.y || 1;
-      const cx = (box.min.x + box.max.x) / 2;
-      const cz = (box.min.z + box.max.z) / 2;
-      m.position.set(-cx * ms, pedH - box.min.y * ms, -cz * ms);
-      m.traverse(c=>{ if(c.isMesh){ c.castShadow=true; c.receiveShadow=true; } });
-      g.add(m);
-      loaded++;
-      allExhibits[i] = { group:g, model:m, data:ed, worldPos:wp };
-    }, undefined, ()=>{
-      loaded++;
-      allExhibits[i] = { group:g, model:null, data:ed, worldPos:wp };
-    });
-  });
-
-  // ==================== 飞行 & 交互 ====================
-  let flyTarget=null, flyLook=null;
-  function flyTo(i){
-    const ex=allExhibits[i];
-    if(!ex) return;
-    // 从展厅中心方向看向展品（内侧视角）
-    const toCenter = ex.worldPos.clone().normalize().multiplyScalar(-1); // 展品→中心的方向
-    flyTarget = ex.worldPos.clone().add(toCenter.multiplyScalar(2.2)).add(new THREE.Vector3(0, 1.6, 0));
-    flyLook = ex.worldPos.clone();
-  }
-  function flyOverview(){ flyTarget=new THREE.Vector3(0,16,0.5); flyLook=new THREE.Vector3(0,1.5,0); }
-
-  document.getElementById('btnOverview').addEventListener('click',()=>{
-    flyOverview();
-  });
-
-  // ==================== 单独浏览模式 ====================
-  let soloIdx = -1;
-  let soloLight = null;
-  let soloHidden = [];  // 记录被隐藏的对象
-  const btnSolo = document.getElementById('btnSolo');
-
-  // === 展品导航栏 ===
-
-  // === 右侧展品导航栏 ===
-  const sidebar = document.getElementById('exhibitSidebar');
-  if (sidebar) {
-    exhibitData.forEach((ed, i) => {
-      const item = document.createElement('div');
-      item.className = 'side-item';
-      const num = i < 9 ? (i+1) : 0;
-      item.innerHTML = '<span class="side-num">' + num + '</span><span class="side-name">' + ed.name.slice(0,7) + '</span>';
-      item.title = ed.name;
-      item.addEventListener('click', () => {
-        if (soloIdx >= 0) exitSolo();
-        const v = allExhibits.filter(e => e);
-        if (i < v.length) flyTo(allExhibits.indexOf(v[i]));
-      });
-      sidebar.appendChild(item);
-    });
-  }
-
-
-
-  function enterSolo(idx) {
-    const ex = allExhibits[idx];
-    if (!ex) return;
-    soloIdx = idx;
-    soloHidden = [];
-    // 隐藏场景中所有顶层对象（除了当前展品组和灯光）
-    scene.children.forEach(c => {
-      if (c !== ex.group && c.type !== 'AmbientLight' && !(c instanceof THREE.SpotLight)
-          && !(c instanceof THREE.PointLight) && c !== fillLight && c !== ambient
-          && c !== soloLight && c !== renderer) {
-        c.visible = false;
-        soloHidden.push(c);
-      }
-    });
-    // 当前展品组可见，但隐藏底座和玻璃柜（只留模型本体）
-    ex.group.visible = true;
-    ex.group.traverse(c => {
-      c.visible = !(c.userData && (c.userData.isPedestal || c.userData.isGlassCase));
-    });
-    // 三层布光：环境光 + 主光 + 补光，清晰展现立体细节
-    ambient.intensity = 0.6;
-    fillLight.intensity = 8;
-    fillLight.position.set(0, RH-0.3, 0);
-    // 主射灯（正面偏上）
-    if (!soloLight) {
-      soloLight = new THREE.SpotLight(0xffffff, 120, 8, Math.PI/8, 0.2, 0.3);
-      soloLight.castShadow = true;
-      soloLight.shadow.mapSize.set(2048, 2048);
-      scene.add(soloLight);
-      scene.add(soloLight.target);
-    }
-    const camDir = camera.position.clone().sub(ex.worldPos).normalize();
-    soloLight.position.copy(ex.worldPos).add(new THREE.Vector3(camDir.x*1.5, 3, camDir.z*1.5));
-    soloLight.target.position.copy(ex.worldPos);
-    // 背面补光（勾勒轮廓）
-    const rimDir = camDir.clone().multiplyScalar(-1);
-    const rimLight = new THREE.PointLight(0xccd8e8, 40, 5);
-    rimLight.position.copy(ex.worldPos).add(new THREE.Vector3(rimDir.x*2, 1.5, rimDir.z*2));
-    rimLight.name = 'soloRimLight';
-    scene.add(rimLight);
-
-    btnSolo.textContent = '退出独览';
-  }
-
-  function exitSolo() {
-    soloIdx = -1;
-    // 恢复所有被隐藏的对象
-    soloHidden.forEach(c => { c.visible = true; });
-    soloHidden = [];
-    allExhibits.forEach(e => { if (e && e.group) e.group.visible = true; });
-    // 也恢复所有子对象
-    scene.traverse(c => { c.visible = true; });
-    ambient.intensity = 0.35;
-    fillLight.intensity = 18;
-    if (soloLight) { soloLight.intensity = 0; }
-    const rim = scene.getObjectByName('soloRimLight');
-    if (rim) scene.remove(rim);
-    btnSolo.textContent = '单独浏览';
-    btnSolo.style.display = 'none';
-  }
-
-  btnSolo.addEventListener('click', () => {
-    if (soloIdx >= 0) { exitSolo(); return; }
-    const idx = parseInt(btnSolo.dataset.currentIdx);
-    if (idx >= 0 && allExhibits[idx]) enterSolo(idx);
-  });
-
-  document.getElementById('btnEnter').addEventListener('click',()=>{
-    document.getElementById('welcomeOverlay').classList.add('hide');
-  });
-
-  // ==================== 循环 ====================
-  function animate(t){
-    requestAnimationFrame(animate);
-    const dt=Math.min(0.1,(t-lt)/1000); lt=t;
-    if(flyTarget){
-      camera.position.lerp(flyTarget,0.04); controls.target.lerp(flyLook,0.04);
-      if(camera.position.distanceTo(flyTarget)<0.3 && controls.target.distanceTo(flyLook)<0.3){
-        flyTarget=null; flyLook=null;
-      }
-    }
-
-    let n=-1,nd=3;
-    allExhibits.forEach((ex,i)=>{ if(ex){ const d=camera.position.distanceTo(ex.worldPos); if(d<nd){ nd=d; n=i; } } });
-    const dp=document.getElementById('detailPanel');
-    if(n>=0&&nd<2.8){ dp.classList.add('show');
-      document.getElementById('dpName').textContent=allExhibits[n].data.name;
-      document.getElementById('dpInfo').textContent=allExhibits[n].data.dynasty;
-    }else dp.classList.remove('show');
-
-    // 靠近展品时显示独览按钮（非独览模式下）
-    if (soloIdx < 0 && n >= 0 && nd < 3.5) {
-      btnSolo.style.display = '';
-      btnSolo.dataset.currentIdx = n;
-    } else if (soloIdx < 0) {
-      btnSolo.style.display = 'none';
-    }
-
-    controls.update(); renderer.render(scene, camera);
-  }
-  let lt=performance.now(); requestAnimationFrame(animate);
-
-  window.addEventListener('resize',()=>{
-    camera.aspect=wrap.clientWidth/wrap.clientHeight; camera.updateProjectionMatrix();
-    renderer.setSize(wrap.clientWidth,wrap.clientHeight);
-  });
-  window.addEventListener('keydown',e=>{
-    const v=allExhibits.filter(e=>e);
-    const k='1234567890'.indexOf(e.key);
-    if(k>=0&&k<v.length) {
-      if(soloIdx>=0) exitSolo();
-      flyTo(allExhibits.indexOf(v[k]));
-    }
-    if(e.key==='Escape') {
-      if(soloIdx>=0) exitSolo();
-      flyOverview();
-    }
-  });
+    import { initExhibition } from "./js/exhibition3d.js";
+    initExhibition(document.getElementById('canvasWrap'));
   </script>
 </body>
 </html>
